@@ -21,12 +21,26 @@
 # here the same definition is reproduced and made explicit (isolation: any class
 # >= 5 km; fire: >= 1 fire), so the numbers should match Figure 4.
 # =============================================================================
+# Col. 11: tables from gee/col11/ibge_vegtype/vegtype_tables.py, IBGE phytoecological
+# regions 2026 revision (VG_REG_FITO_2026), copied to data/raw/ibge_vegetation/col11/.
+# Ranking year 2024, sensitivity year 2010; isolation is used only if its CSV exists.
 source(here::here("R", "utils.R"))
-if (CFG$collection != "col9") {
-  message("07: IBGE vegetation-type tables only exist for col9 - request the 11.1a tables by IBGE vegetation type.")
+IB <- if (CFG$collection == "col9") {
+  list(dir = path_raw("ibge_vegetation"), suffix = "_ibge_c9",
+       lookup = path_raw("ibge_vegetation", "ibge_vegetation_lookup.csv"),
+       year_ref = 2022, year_sens = 2010, iso_mult = 1)
+} else {
+  list(dir = path_raw("ibge_vegetation", "col11"), suffix = "_ibge2026_c11",
+       lookup = path_raw("ibge_vegetation", "col11", "ibge2026_vegetation_lookup.csv"),
+       year_ref = 2024, year_sens = 2010, iso_mult = 1000)   # isolation class_id = km x 1000
+}
+ib_file <- function(x) file.path(IB$dir, paste0("area_", x, IB$suffix, ".csv"))
+if (!file.exists(ib_file("reference")) || !file.exists(IB$lookup)) {
+  message("07: IBGE vegetation-type tables not found in ", IB$dir,
+          " - run gee/col11/ibge_vegtype/vegtype_tables.py and copy the CSVs there.")
 } else {
 
-lk <- read_csv(path_raw("ibge_vegetation", "ibge_vegetation_lookup.csv"), show_col_types = FALSE)
+lk <- read_csv(IB$lookup, show_col_types = FALSE) |> select(id_class, legenda_1)
 forest_types <- c(
   "Floresta Estacional Semidecidual" = "SSF - Semideciduous Seasonal Forest",
   "Floresta Ombrófila Mista"         = "MOF - Mixed Ombrophilous Forest",
@@ -35,15 +49,16 @@ forest_types <- c(
   "Floresta Ombrófila Aberta"        = "OOF - Open Ombrophilous Forest",
   "Floresta Estacional Sempre-Verde" = "ESF - Evergreen Seasonal Forest")
 
-rd <- function(x) read_csv(path_raw("ibge_vegetation", paste0("area_", x, "_ibge_c9.csv")),
-                           show_col_types = FALSE) |> select(territory, year, class_id, area)
+rd <- function(x) read_csv(ib_file(x), show_col_types = FALSE) |>
+  select(territory, year, class_id, area)
 ref <- rd("reference") |> select(territory, year, forest_ha = area)
 
 sc <- CFG$scenario
 exp_type <- bind_rows(
   rd("edge")      |> filter(class_id <= sc$edge)  |> mutate(driver = "Edge area"),
   rd("patch")     |> filter(class_id <= sc$patch) |> mutate(driver = "Small-sized patches"),
-  rd("isolation") |> filter(class_id >= sc$isolation) |> mutate(driver = "Habitat isolation"),
+  if (file.exists(ib_file("isolation")))
+    rd("isolation") |> filter(class_id >= sc$isolation * IB$iso_mult) |> mutate(driver = "Habitat isolation"),
   rd("firecount") |> filter(class_id >= sc$fire)  |> mutate(driver = "Fire frequency")) |>
   group_by(territory, year, driver) |> summarise(exposed_ha = sum(area)) |> ungroup() |>
   left_join(ref, by = c("territory", "year")) |>
@@ -52,7 +67,8 @@ exp_type <- bind_rows(
 
 write_tab(exp_type |> arrange(legenda_1, driver, year), "tableS8a_exposure_by_ibge_vegetation_type")
 
-rank_types <- function(d, drivers = CFG$driver_order) {
+drivers_avail <- intersect(CFG$driver_order, unique(exp_type$driver))
+rank_types <- function(d, drivers = drivers_avail) {
   d |> filter(driver %in% drivers) |>
     group_by(driver) |> mutate(r = rank(-pct)) |>
     group_by(legenda_1) |> summarise(mean_pct = mean(pct), rank_sum = sum(r)) |>
@@ -61,17 +77,18 @@ rank_types <- function(d, drivers = CFG$driver_order) {
 ft <- exp_type |> filter(legenda_1 %in% names(forest_types)) |>
   mutate(type = forest_types[legenda_1])
 
-base22 <- rank_types(ft |> filter(year == 2022)) |> mutate(scenario = "2022, equal weights")
+yr <- IB$year_ref
+base22 <- rank_types(ft |> filter(year == yr)) |> mutate(scenario = paste0(yr, ", equal weights"))
 sens <- bind_rows(
   base22,
-  rank_types(ft |> filter(year == 2010)) |> mutate(scenario = "2010, equal weights"),
-  purrr::map_dfr(CFG$driver_order, \(drop)
-    rank_types(ft |> filter(year == 2022), setdiff(CFG$driver_order, drop)) |>
-      mutate(scenario = paste("2022, without", drop))))
+  rank_types(ft |> filter(year == IB$year_sens)) |> mutate(scenario = paste0(IB$year_sens, ", equal weights")),
+  purrr::map_dfr(drivers_avail, \(drop)
+    rank_types(ft |> filter(year == yr), setdiff(drivers_avail, drop)) |>
+      mutate(scenario = paste0(yr, ", without ", drop))))
 write_tab(sens |> mutate(type = forest_types[legenda_1]), "tableS8b_ranking_sensitivity")
 
 # Figure 4 (revised)
-d4 <- ft |> filter(year == 2022) |>
+d4 <- ft |> filter(year == yr) |>
   left_join(base22 |> select(legenda_1, mean_pct), by = "legenda_1") |>
   mutate(type = forcats::fct_reorder(type, mean_pct),
          driver = factor(driver, levels = CFG$driver_order))
@@ -79,7 +96,7 @@ fig4 <- ggplot(d4, aes(driver, type, fill = pct)) +
   geom_tile(colour = "white") +
   geom_text(aes(label = sprintf("%.1f", pct), colour = pct > 40), size = 3) +
   scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "grey15"), guide = "none") +
-  scale_fill_gradientn(colours = RColorBrewer_RdPu, limits = c(0, 100), name = "% of forest\nexposed (2022)") +
+  scale_fill_gradientn(colours = RColorBrewer_RdPu, limits = c(0, 100), name = paste0("% of forest\nexposed (", yr, ")")) +
   scale_x_discrete(labels = c("Edge area\n(≤ 150 m)", "Small-sized patches\n(≤ 50 ha)",
                               "Habitat isolation\n(≥ 5 km)", "Fire\n(≥ 1 since 1985)")) +
   labs(x = NULL, y = NULL) + theme_paper(10) + theme(legend.position = "right")

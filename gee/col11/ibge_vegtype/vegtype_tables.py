@@ -1,69 +1,70 @@
 """
-Box 1 / Table S8 (Collection 11): forest area exposed to each degradation driver by
-IBGE vegetation type, in the same exclusive-class format as the Col. 9 tables
-(data/raw/ibge_vegetation/area_<driver>_ibge_c9.csv), for the ranking years.
+Box 1 / Supplementary Table S12 (Collection 11): forest area exposed to each degradation
+driver by IBGE vegetation type, IBGE "Regioes Fitoecologicas e Outras Areas", 2026
+technical revision (VG_REG_FITO_2026, released 20 Mar 2026; adds Floresta Estacional
+Sempre-Verde and Refugios Vegetacionais), in the same exclusive-class format as the
+Col. 9 tables (data/raw/ibge_vegetation/area_<driver>_ibge_c9.csv).
 
-Outputs (Google Drive, folder Config.drive_folder), one CSV per driver:
-  area_reference_ibge_c11  forest area                         class_id = 1
-  area_edge_ibge_c11       distance to anthropogenic edge (m)  class_id = upper bound (30..1000)
-  area_patch_ibge_c11      native-vegetation patch size (ha)   class_id = upper bound (5..100)
-  area_isolation_ibge_c11  isolation, main scenario            class_id = lower bound in km
-  area_firecount_ibge_c11  number of fires since 1985          class_id = count (1..)
+Outputs (Google Drive, folder CONFIG["drive_folder"]):
+  area_reference_ibge2026_c11  forest area                         class_id = 1
+  area_edge_ibge2026_c11       distance to anthropogenic edge (m)  class_id = upper bound (30..1000)
+  area_patch_ibge2026_c11      native-vegetation patch size (ha)   class_id = upper bound (5..100)
+  area_firecount_ibge2026_c11  number of fires since 1985          class_id = count (1..)
+  area_isolation_ibge2026_c11  isolation, main scenario            class_id = lower bound (km x 1000)
+  ibge2026_vegetation_lookup   territory id -> IBGE class name (and the number of polygons)
 Columns: territory (IBGE vegetation id), year, class_id, area (ha).
+Copy the CSVs to data/raw/ibge_vegetation/col11/ and run DEG_COLLECTION=col11 Rscript run_all.R.
 
-Forest = MapBiomas LULC Col. 11 classes 3, 5, 6, 49 of the same year. All areas with
-ee.Image.pixelArea() at 30 m (MapBiomas grid).
+Forest = MapBiomas LULC Col. 11 classes 3, 5, 6, 49 of the same year; areas with
+ee.Image.pixelArea() at 30 m.
 
-BEFORE RUNNING: set the two module assets marked CONFIRM (edge distance and fire
-frequency). `discover()` lists what exists under the Col. 11 degradation root.
-
-Colab:
-    import ee; ee.Authenticate(); ee.Initialize(project="<your-project>")
-    import vegtype_tables as vt
-    vt.discover()                      # find the edge / fire assets
-    cfg = vt.Config(edge=..., fire=...)
-    vt.run(cfg)                        # starts 5 Drive exports
+Colab: set PROJECT below, paste the file in a cell and run it. First run with
+INSPECT_ONLY = True to print the band names of the degradation assets and the
+attribute fields of the IBGE layer, check CONFIG["veg_field"], then set it to False.
 """
-from dataclasses import dataclass, field
-from typing import Callable, List
+import re
 import ee
 
-ROOT = "projects/mapbiomas-brazil/assets/DEGRADATION/COLLECTION-11"
+# >>> settings <<<
+PROJECT = "your-gee-cloud-project"
+INSPECT_ONLY = True            # True: only print asset structure; False: start exports
+DRIVERS = ["reference", "edge", "patch", "firecount"]   # add "isolation" when it is ready
+
+PUB = "projects/mapbiomas-brazil/assets/DEGRADATION/COLLECTION-11"
+CONFIG = {
+    "lulc": "projects/mapbiomas-public/assets/brazil/lulc/collection11/"
+            "mapbiomas_brazil_collection11_coverage_v3",
+    # IBGE phytoecological regions, 2026 revision (FeatureCollection)
+    "ibge_veg": "projects/earthengine-legacy/assets/users/dh-conciani/VG_REG_FITO_2026",
+    # attribute holding the class name; 2019 layer used "legenda_1" - CONFIRM with INSPECT_ONLY
+    "veg_field": "legenda_1",
+    # one multi-band image, one band per year (band name contains the year)
+    "edge": f"{PUB}/public/degradation_edge_area_col11_v1",
+    "fire": f"{PUB}/public/degradation_fireFrequency_col11_v1",
+    # one image per year, band 0 = patch size (ha)
+    "patch": f"{PUB}/area/degradation_patch_size_col11_{{y}}_v1",
+    # isolation 30 m maps from the 3-step pipeline (still exporting); band of the main scenario
+    "isolation": f"{PUB}/isolation/forest_isolation/degradation_forest_isolation_col11_{{y}}_v1",
+    "isolation_band": "s1000_t100",
+    "isolation_km": [0.5, 1, 2, 5, 10],      # codes 1..5
+    "edge_m": [30, 60, 90, 120, 150, 300, 600, 1000],
+    "patch_ha": [5, 10, 25, 50, 100],
+    "years": [2010, 2024],                   # ranking year + sensitivity year
+    "forest_classes": [3, 5, 6, 49],
+    "scale": 30,
+    "tile_scale": 4,
+    "drive_folder": "PAPER-DEGRAD-COL11",
+}
 
 
-@dataclass
-class Config:
-    lulc: str = "projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3"
-    ibge_veg: str = ("projects/mapbiomas-territories/assets/TERRITORIES/LULC/BRAZIL/COLLECTION9/"
-                     "WORKSPACE/INFORMACAO_AMBIENTAL_VEGETACAO_IBGE_raster")
-    # patch size (ha), 1 image/year, band 0 - same product used by the isolation pipeline
-    patch: Callable[[int], ee.Image] = lambda y: ee.Image(
-        f"{ROOT}/area/degradation_patch_size_col11_{y}_v1").select(0)
-    # CONFIRM: distance (m) from each forest pixel to the nearest anthropogenic pixel, year y
-    edge: Callable[[int], ee.Image] = None
-    # CONFIRM: number of years burned since 1985 up to year y (MapBiomas Fire Col. 5)
-    fire: Callable[[int], ee.Image] = None
-    # isolation 30 m maps from the 3-step pipeline; band of the main scenario
-    isolation: Callable[[int], ee.Image] = lambda y: ee.Image(
-        f"{ROOT}/isolation/forest_isolation/degradation_forest_isolation_col11_{y}_v1").select("s1000_t100")
-    isolation_km: List[float] = field(default_factory=lambda: [0.5, 1, 2, 5, 10])  # codes 1..5
-    edge_m: List[int] = field(default_factory=lambda: [30, 60, 90, 120, 150, 300, 600, 1000])
-    patch_ha: List[int] = field(default_factory=lambda: [5, 10, 25, 50, 100])
-    years: List[int] = field(default_factory=lambda: [2010, 2024])
-    forest_classes: List[int] = field(default_factory=lambda: [3, 5, 6, 49])
-    scale: int = 30
-    tile_scale: int = 4
-    drive_folder: str = "PAPER-DEGRAD-COL11"
-
-
-def discover(root: str = ROOT, depth: int = 2):
-    """Print assets under the Col. 11 degradation root (to fill Config.edge / Config.fire)."""
-    def walk(parent, d):
-        for a in ee.data.listAssets({"parent": parent}).get("assets", []):
-            print("  " * (depth - d) + f"{a['type']:<17} {a['id']}")
-            if d > 1 and a["type"] == "FOLDER":
-                walk(a["id"], d - 1)
-    walk(root, depth)
+# ---------------------------------------------------------------- helpers
+def _band_for_year(asset, y):
+    """Band of a multi-band asset whose name contains the year (e.g. 'edge_area_2024')."""
+    names = ee.Image(asset).bandNames().getInfo()
+    hit = [b for b in names if re.search(rf"(?<!\d){y}(?!\d)", b)]
+    if len(hit) != 1:
+        raise ValueError(f"{asset}: {len(hit)} bands match {y}: {hit[:5]} (all: {names[:5]}...)")
+    return ee.Image(asset).select(hit[0])
 
 
 def _bin_upper(img, bounds):
@@ -71,38 +72,54 @@ def _bin_upper(img, bounds):
     out = ee.Image(0)
     for b in reversed(bounds):
         out = out.where(img.lte(b), b)
-    return out.updateMask(img.lte(bounds[-1])).toInt()
+    return out.updateMask(img.gt(0).And(img.lte(bounds[-1]))).toInt()
 
 
-def _forest(cfg, y):
-    lulc = ee.Image(cfg.lulc).select(f"classification_{y}")
-    return lulc.remap(cfg.forest_classes, [1] * len(cfg.forest_classes), 0).selfMask()
+def _forest(y):
+    lulc = ee.Image(CONFIG["lulc"]).select(f"classification_{y}")
+    fc = CONFIG["forest_classes"]
+    return lulc.remap(fc, [1] * len(fc), 0).selfMask()
 
 
-def _classed(cfg, driver, y):
-    f = _forest(cfg, y)
+def _classed(driver, y):
+    f = _forest(y)
     if driver == "reference":
         return f
     if driver == "edge":
-        return _bin_upper(cfg.edge(y), cfg.edge_m).updateMask(f)
+        return _bin_upper(_band_for_year(CONFIG["edge"], y), CONFIG["edge_m"]).updateMask(f)
     if driver == "patch":
-        return _bin_upper(cfg.patch(y), cfg.patch_ha).updateMask(f)
-    if driver == "isolation":   # codes 1..N -> lower bound in km (x1000 to keep integers)
-        codes = list(range(1, len(cfg.isolation_km) + 1))
-        km1000 = [int(k * 1000) for k in cfg.isolation_km]
-        return cfg.isolation(y).remap(codes, km1000).selfMask().updateMask(f)
+        img = ee.Image(CONFIG["patch"].format(y=y)).select(0)
+        return _bin_upper(img, CONFIG["patch_ha"]).updateMask(f)
     if driver == "firecount":
-        return cfg.fire(y).toInt().selfMask().updateMask(f)
+        return _band_for_year(CONFIG["fire"], y).toInt().selfMask().updateMask(f)
+    if driver == "isolation":   # codes 1..N -> lower bound in km (x1000 to keep integers)
+        codes = list(range(1, len(CONFIG["isolation_km"]) + 1))
+        km1000 = [int(k * 1000) for k in CONFIG["isolation_km"]]
+        img = ee.Image(CONFIG["isolation"].format(y=y)).select(CONFIG["isolation_band"])
+        return img.remap(codes, km1000).selfMask().updateMask(f)
     raise ValueError(driver)
 
 
-def _table(cfg, driver, y):
-    terr = ee.Image(cfg.ibge_veg).rename("territory")
-    cls = _classed(cfg, driver, y).rename("class_id")
+def _veg():
+    """IBGE polygons -> integer raster; ids follow the sorted list of class names."""
+    fc = ee.FeatureCollection(CONFIG["ibge_veg"])
+    names = fc.aggregate_array(CONFIG["veg_field"]).distinct().sort()
+    ids = ee.List.sequence(1, names.size())
+    coded = fc.map(lambda f: f.set("veg_id", ids.get(names.indexOf(f.get(CONFIG["veg_field"])))))
+    img = coded.reduceToImage(["veg_id"], ee.Reducer.first()).toInt().rename("territory")
+    lookup = ee.FeatureCollection(ids.map(lambda i: ee.Feature(None, {
+        "id_class": i, "legenda_1": names.get(ee.Number(i).subtract(1)),
+        "n_polygons": fc.filter(ee.Filter.eq(CONFIG["veg_field"],
+                                             names.get(ee.Number(i).subtract(1)))).size()})))
+    return img, lookup, fc.geometry().bounds()
+
+
+def _table(driver, y, terr, region):
+    cls = _classed(driver, y).rename("class_id")
     area = ee.Image.pixelArea().divide(1e4).rename("area")
     stats = area.addBands(cls).addBands(terr).reduceRegion(
         reducer=ee.Reducer.sum().group(1, "class_id").group(1, "territory"),
-        geometry=terr.geometry(), scale=cfg.scale, maxPixels=1e13, tileScale=cfg.tile_scale)
+        geometry=region, scale=CONFIG["scale"], maxPixels=1e13, tileScale=CONFIG["tile_scale"])
 
     def per_terr(t):
         t = ee.Dictionary(t)
@@ -112,17 +129,49 @@ def _table(cfg, driver, y):
     return ee.FeatureCollection(ee.List(stats.get("groups")).map(per_terr)).flatten()
 
 
-def run(cfg: Config, drivers=("reference", "edge", "patch", "isolation", "firecount")):
-    if "edge" in drivers and cfg.edge is None:
-        raise ValueError("Set Config.edge (distance-to-edge image per year). Use discover().")
-    if "firecount" in drivers and cfg.fire is None:
-        raise ValueError("Set Config.fire (fire count since 1985 per year). Use discover().")
+# ---------------------------------------------------------------- entry points
+def inspect():
+    """Print band names of the driver assets and the IBGE attribute fields/values."""
+    for k in ("edge", "fire"):
+        print(k, ee.Image(CONFIG[k]).bandNames().getInfo())
+    y = CONFIG["years"][-1]
+    print("patch", y, ee.Image(CONFIG["patch"].format(y=y)).bandNames().getInfo())
+    fc = ee.FeatureCollection(CONFIG["ibge_veg"])
+    print("IBGE fields:", fc.first().propertyNames().getInfo())
+    print("IBGE n features:", fc.size().getInfo())
+    try:
+        print(CONFIG["veg_field"], "values:",
+              fc.aggregate_array(CONFIG["veg_field"]).distinct().sort().getInfo())
+    except ee.EEException as e:
+        print("veg_field not found - set CONFIG['veg_field'] to one of the fields above.", e)
+
+
+def run(drivers=None):
+    terr, lookup, region = _veg()
     tasks = []
-    for d in drivers:
-        fc = ee.FeatureCollection([_table(cfg, d, y) for y in cfg.years]).flatten()
-        name = f"area_{d}_ibge_c11"
-        t = ee.batch.Export.table.toDrive(collection=fc, description=name, folder=cfg.drive_folder,
-                                          fileNamePrefix=name, fileFormat="CSV",
+    t = ee.batch.Export.table.toDrive(collection=lookup, description="ibge2026_vegetation_lookup",
+                                      folder=CONFIG["drive_folder"],
+                                      fileNamePrefix="ibge2026_vegetation_lookup", fileFormat="CSV",
+                                      selectors=["id_class", "legenda_1", "n_polygons"])
+    t.start(); tasks.append(t); print("started ibge2026_vegetation_lookup")
+    for d in drivers or DRIVERS:
+        fc = ee.FeatureCollection([_table(d, y, terr, region) for y in CONFIG["years"]]).flatten()
+        name = f"area_{d}_ibge2026_c11"
+        t = ee.batch.Export.table.toDrive(collection=fc, description=name,
+                                          folder=CONFIG["drive_folder"], fileNamePrefix=name,
+                                          fileFormat="CSV",
                                           selectors=["territory", "year", "class_id", "area"])
         t.start(); tasks.append(t); print("started", name)
     return tasks
+
+
+def main():
+    ee.Initialize(project=PROJECT)
+    if INSPECT_ONLY:
+        inspect()
+    else:
+        run()
+
+
+if __name__ == "__main__":
+    main()
