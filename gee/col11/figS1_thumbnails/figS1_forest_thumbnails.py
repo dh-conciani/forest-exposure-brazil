@@ -9,6 +9,7 @@ Run (local or Colab):
     pip install earthengine-api pillow requests
     earthengine authenticate          # or ee.Authenticate() in Colab
     python figS1_forest_thumbnails.py --project <your-gee-cloud-project>
+    (or in Colab: set PROJECT below, paste the script in a cell and run it)
 
 Output: figS1_forest_1986_2024.png (panel) and thumbs/forest_<year>.png.
 """
@@ -20,6 +21,9 @@ import ee
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
+# >>> set your Earth Engine cloud project here (or pass --project) <<<
+PROJECT = "your-gee-cloud-project"
+
 CONFIG = {
     "lulc": "projects/mapbiomas-public/assets/brazil/lulc/collection11/"
             "mapbiomas_brazil_collection11_coverage_v3",
@@ -30,7 +34,9 @@ CONFIG = {
     "forest_color": "1f8d49",
     "background_color": "e5f5e0",   # non-forest inside Brazil
     "border_color": "000000",
-    "border_width_m": 2500,          # half-width of the biome lines
+    # IBGE (2019) biome polygons, drawn as black outlines
+    "biome_polygons": "projects/mapbiomas-workspace/AUXILIAR/biomas-2019_old",
+    "border_width_px": 1,            # outline width (pixels of the thumbnail grid)
     "thumb_px": 600,                 # longest side of each thumbnail
     "ncols": 6,
 }
@@ -51,12 +57,9 @@ def build_image(year, biomes, border):
     return ee.ImageCollection([bg, fg, ln]).mosaic()
 
 
-def biome_borders(biomes):
-    # a pixel is a border if the biome code changes within border_width_m
-    r = CONFIG["border_width_m"]
-    mx = biomes.unmask(0).focalMax(r, "circle", "meters")
-    mn = biomes.unmask(0).focalMin(r, "circle", "meters")
-    return mx.neq(mn).And(biomes.unmask(0).gt(0).Or(mx.gt(0)))
+def biome_borders():
+    fc = ee.FeatureCollection(CONFIG["biome_polygons"])
+    return ee.Image().byte().paint(fc, 1, CONFIG["border_width_px"])
 
 
 def fetch(img, path):
@@ -105,14 +108,14 @@ def panel(paths, years, out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--project", required=True, help="GEE cloud project")
+    ap.add_argument("--project", default=PROJECT, help="GEE cloud project")
     ap.add_argument("--out", default="figS1_forest_1986_2024.png")
-    a = ap.parse_args()
+    a, _ = ap.parse_known_args()   # tolerates Colab/Jupyter argv
 
     ee.Initialize(project=a.project)
     os.makedirs("thumbs", exist_ok=True)
     biomes = ee.Image(CONFIG["biomes"]).selfMask()
-    border = biome_borders(ee.Image(CONFIG["biomes"]))
+    border = biome_borders()
 
     paths = []
     for y in CONFIG["years"]:
