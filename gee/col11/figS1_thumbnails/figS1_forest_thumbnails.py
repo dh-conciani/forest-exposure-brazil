@@ -78,30 +78,75 @@ def fetch(img, path):
     return path
 
 
+def _font(px, bold=True):
+    names = (["DejaVuSans-Bold.ttf", "Arial Bold.ttf", "arialbd.ttf"] if bold else
+             ["DejaVuSans.ttf", "Arial.ttf", "arial.ttf"])
+    dirs = ["", "/usr/share/fonts/truetype/dejavu/", "/usr/share/fonts/truetype/liberation/",
+            "/Library/Fonts/", "C:/Windows/Fonts/"]
+    for d in dirs:
+        for n in names:
+            try:
+                return ImageFont.truetype(d + n, px)
+            except OSError:
+                pass
+    try:
+        return ImageFont.load_default(size=px)   # Pillow >= 10.1
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _hex(c):
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def draw_legend(draw, x0, y0, w, h):
+    """Legend: forest, non-forest (inside Brazil), biome boundaries."""
+    f = _font(int(h * 0.075), bold=False)
+    ft = _font(int(h * 0.085))
+    draw.text((x0, y0), "Legend", fill="black", font=ft)
+    items = [("Forest (MapBiomas classes 3, 5, 6, 49)", "fill", CONFIG["forest_color"]),
+             ("Non-forest (within Brazil)", "fill", CONFIG["background_color"]),
+             ("Biome boundaries (IBGE 2019)", "line", CONFIG["border_color"])]
+    sw = int(h * 0.11)
+    y = y0 + int(h * 0.2)
+    for label, kind, col in items:
+        if kind == "fill":
+            draw.rectangle([x0, y, x0 + sw, y + sw], fill=_hex(col), outline=(90, 90, 90), width=2)
+        else:
+            draw.line([x0, y + sw // 2, x0 + sw, y + sw // 2], fill=_hex(col), width=max(3, sw // 10))
+        draw.text((x0 + int(sw * 1.4), y + int(sw * 0.1)), label, fill="black", font=f)
+        y += int(sw * 1.7)
+
+
 def panel(paths, years, out):
-    thumbs = [Image.open(p) for p in paths]
+    thumbs = [Image.open(p).convert("RGB") for p in paths]
     w, h = thumbs[0].size
-    label_h = int(h * 0.09)
+    label_h = int(h * 0.12)
     pad = int(w * 0.04)
     ncols = CONFIG["ncols"]
-    nrows = -(-len(thumbs) // ncols)
+    n = len(thumbs)
+    nrows = -(-n // ncols)
+    free = nrows * ncols - n
+    extra = 0 if free >= 2 else 1          # legend needs two free cells
     W = ncols * (w + pad) + pad
-    H = nrows * (h + label_h + pad) + pad
+    H = (nrows + extra) * (h + label_h + pad) + pad
     canvas = Image.new("RGB", (W, H), "white")
     draw = ImageDraw.Draw(canvas)
-    try:
-        font = ImageFont.truetype("DejaVuSans-Bold.ttf", int(label_h * 0.6))
-    except OSError:
-        font = ImageFont.load_default()
+    font = _font(int(label_h * 0.75))
     for i, (t, y) in enumerate(zip(thumbs, years)):
         c, r = i % ncols, i // ncols
         x0 = pad + c * (w + pad)
         y0 = pad + r * (h + label_h + pad)
         draw.rectangle([x0, y0, x0 + w, y0 + label_h], fill=(235, 235, 235))
         tw = draw.textlength(str(y), font=font)
-        draw.text((x0 + (w - tw) / 2, y0 + label_h * 0.15), str(y),
+        bb = draw.textbbox((0, 0), str(y), font=font)
+        draw.text((x0 + (w - tw) / 2, y0 + (label_h - (bb[3] - bb[1])) / 2 - bb[1]), str(y),
                   fill="black", font=font)
         canvas.paste(t, (x0, y0 + label_h))
+    k = n + 1 if free >= 2 else nrows * ncols
+    c, r = k % ncols, k // ncols
+    draw_legend(draw, pad + c * (w + pad) + int(w * 0.05), pad + r * (h + label_h + pad) + label_h,
+                2 * w, h)
     canvas.save(out, dpi=(300, 300))
     print("saved", out)
 
