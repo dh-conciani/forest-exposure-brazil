@@ -1,12 +1,11 @@
 # =============================================================================
-# 11_revision_runs.R  ->  Tables S13-S16 (new)   [Collection 11 only]
+# 11_revision_runs.R  ->  Tables S13-S15 (new)   [Collection 11 only]
 #
 # Reads the extra GEE exports of gee/col11/revision_runs/revision_runs.py
 # (data/raw/col11/revision/*.csv, LONG: year, biome, run, driver, class_id, area_ha).
 #   G2 annual burned forest     (R2 3.4, 6.2, 8.6)  -> tableS13_fire_annual (+ trends)
 #   G1 stable-forest exposure   (R2 5.5, 7.1)       -> tableS14_stable_forest (+ trends)
 #   G4 small-patch noise        (R2 2.3, 5.4)       -> tableS15_small_patch_mmu
-#   G6 protected forests        (R2 8.8)            -> tableS16_protected
 # Each block runs only if its CSVs exist, so the pipeline never breaks before the
 # exports arrive. Table numbers are provisional (supplement numbering S1-S12 fixed
 # on 28 Nov 2026; these follow).
@@ -21,10 +20,7 @@ if (CFG$collection != "col11" || length(files) == 0) {
 } else {
   rv <- purrr::map_dfr(files, readr::read_csv, show_col_types = FALSE,
                        col_types = readr::cols(.default = "d", run = "c", driver = "c"))
-  # G6 groups by biome*10 + zone; all other runs by biome code
-  rv <- rv |>
-    mutate(zone = if_else(run == "G6", biome %% 10, NA_real_),
-           biome = unname(biome_code[as.character(if_else(run == "G6", biome %/% 10, biome))]))
+  rv <- rv |> mutate(biome = unname(biome_code[as.character(biome)]))
   if (anyNA(rv$biome)) stop("Unknown biome code in revision runs: check `biome_code` in R/utils.R")
 
   with_brazil <- function(x, ...) {
@@ -34,7 +30,7 @@ if (CFG$collection != "col11" || length(files) == 0) {
   # exclusive classes -> cumulative exposure at the scenario threshold
   scenario_exposure <- function(x) {
     s <- CFG$scenario
-    x |> group_by(across(any_of(c("biome", "year", "zone")))) |>
+    x |> group_by(biome, year) |>
       summarise(forest_ha = sum(area_ha[driver == "reference"]),
                 edge_ha   = sum(area_ha[driver == "edge" & class_id <= s$edge]),
                 patch_ha  = sum(area_ha[driver == "patch" & class_id <= s$patch]),
@@ -86,14 +82,4 @@ if (CFG$collection != "col11" || length(files) == 0) {
     write_tab(g4, "tableS15_small_patch_mmu")
   }
 
-  # ---- G6: forest and exposure inside protected areas ----------------------------
-  g6 <- rv |> filter(run == "G6")
-  if (nrow(g6) > 0) {
-    zone_lab <- c(`0` = "Unprotected", `1` = "Conservation unit", `2` = "Indigenous land",
-                  `3` = "Both")
-    g6 <- scenario_exposure(g6) |> mutate(zone = zone_lab[as.character(zone)]) |>
-      with_brazil(year, zone) |>
-      group_by(biome) |> mutate(pct_of_biome_forest = 100 * forest_ha / sum(forest_ha)) |> ungroup()
-    write_tab(g6, "tableS16_protected")
-  }
 }

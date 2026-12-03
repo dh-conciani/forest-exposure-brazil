@@ -6,7 +6,6 @@ See docs/gee_new_runs.md for the reviewer comment behind each run.
   G2  annual burned forest      R2 3.4, 6.2, 8.6   one task per year (1986-2024)
   G1  stable-forest exposure    R2 5.5, 7.1        one task per year (1986-2024)
   G4  small-patch noise         R2 2.3, 5.4        one task (1986, 2010, 2024)
-  G6  protected forests         R2 8.8             one task (2024) - needs the 2 asset ids below
 
 All outputs are LONG CSVs on Google Drive (folder CONFIG["drive_folder"]) with
   year, biome (1 Amazonia, 2 Mata Atlantica, 3 Pantanal, 4 Cerrado, 5 Caatinga, 6 Pampa),
@@ -38,7 +37,7 @@ import ee
 # >>> settings <<<
 PROJECT = "your-gee-cloud-project"
 INSPECT_ONLY = True
-RUNS = ["G2", "G1", "G4", "G6"]        # G6 is skipped while its asset ids are None
+RUNS = ["G2", "G1", "G4"]
 YEARS = list(range(1986, 2025))         # G1 and G2
 
 PUB = "projects/mapbiomas-brazil/assets/DEGRADATION/COLLECTION-11"
@@ -62,10 +61,6 @@ CONFIG = {
     # G4: minimum mapping unit tests (patches smaller than this are dropped, ha)
     "g4_min_ha": [0, 0.5, 1],
     "g4_years": [1986, 2010, 2024],
-    # G6: protected areas (FeatureCollections). Fill both to enable G6.
-    "g6_year": 2024,
-    "conservation_units": None,   # e.g. CNUC/MMA polygons (reference date in the paper)
-    "indigenous_lands": None,     # e.g. FUNAI polygons
     "scale": 30,
     "tile_scale": 4,
     "drive_folder": "PAPER-DEGRAD-COL11",
@@ -201,15 +196,6 @@ def g4_small_patch_noise():
     return ee.FeatureCollection(out).flatten()
 
 
-def g6_protected():
-    """zone: 1 conservation unit only, 2 indigenous land only, 3 both, 0 neither."""
-    y = CONFIG["g6_year"]
-    uc = ee.Image(0).paint(ee.FeatureCollection(CONFIG["conservation_units"]), 1)
-    ti = ee.Image(0).paint(ee.FeatureCollection(CONFIG["indigenous_lands"]), 2)
-    zone = uc.add(ti).rename("zone")
-    return _reduce(y, "G6", _driver_masks(y, forest(y).unmask(0)), zone=zone)
-
-
 # ---------------------------------------------------------------- tasks
 def _known_tasks():
     try:
@@ -243,11 +229,6 @@ def plan(runs=None):
         jobs += [(f"g1_stable_forest_col11_{y}", (lambda y=y: g1_stable_forest(y))) for y in YEARS]
     if "G4" in runs:
         jobs.append(("g4_small_patch_noise_col11", g4_small_patch_noise))
-    if "G6" in runs:
-        if CONFIG["conservation_units"] and CONFIG["indigenous_lands"]:
-            jobs.append((f"g6_protected_col11_{CONFIG['g6_year']}", g6_protected))
-        else:
-            print("G6 skipped: set CONFIG['conservation_units'] and CONFIG['indigenous_lands']")
     return jobs
 
 
