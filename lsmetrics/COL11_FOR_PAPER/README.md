@@ -67,3 +67,15 @@ e acompanhe com `tail -f logs/run.log`.
 
 São os mesmos do COL11: `grass`, `gdalinfo`, `parallel` (opcional), `python3` com
 `duckdb>=1.2`. Não é preciso R nem credenciais.
+
+## Citação
+
+O módulo de degradação usa e adapta, para o número e a área dos fragmentos, o
+algoritmo de área de fragmento do LSMetrics (fragmentos como clumps 8-vizinhos de
+habitat, com área somada). Ele foi paralelizado e otimizado para todo o Brasil a 30 m.
+Cite:
+
+> Niebuhr, B. B. S., Martello, F., Ribeiro, J. W., Vancine, M. H., Muylaert, R. L.,
+> Campos, V. E. W., … Ribeiro, M. C. (2018). Landscape Metrics (LSMetrics): a spatially
+> explicit tool for calculating connectivity and other ecologically-scaled landscape
+> metrics. In preparation. https://github.com/LEEClab/LS_METRICS
