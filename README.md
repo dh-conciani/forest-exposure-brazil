@@ -147,3 +147,15 @@ Inputs in `data/raw/` are the exact CSV exports used in the paper.
 ## License
 
 Code: MIT. Data: CC-BY 4.0 (MapBiomas).
+
+## Fragment metrics
+
+Patch size, fragment counts and fragment area follow the fragment-area algorithm of
+LSMetrics (8-neighbour clumps of native vegetation, summed area), adapted and optimized
+for all of Brazil at 30 m in the MapBiomas Degradation Module and in
+`lsmetrics/COL11_FOR_PAPER/`:
+
+Niebuhr, B. B. S., Martello, F., Ribeiro, J. W., Vancine, M. H., Muylaert, R. L., Campos,
+V. E. W., … Ribeiro, M. C. (2018). Landscape Metrics (LSMetrics): a spatially explicit tool
+for calculating connectivity and other ecologically-scaled landscape metrics. In
+preparation. https://github.com/LEEClab/LS_METRICS
