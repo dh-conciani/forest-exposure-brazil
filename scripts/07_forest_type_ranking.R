@@ -23,7 +23,7 @@
 # =============================================================================
 # Col. 11: tables from gee/col11/ibge_vegtype/vegtype_tables.py, IBGE phytoecological
 # regions 2026 revision (VG_REG_FITO_2026), copied to data/raw/ibge_vegetation/col11/.
-# Ranking year 2024, sensitivity year 2010; isolation is used only if its CSV exists.
+# Ranking year 2024, sensitivity year 1986 (start of the series); isolation is used only if its CSV exists.
 source(here::here("R", "utils.R"))
 IB <- if (CFG$collection == "col9") {
   list(dir = path_raw("ibge_vegetation"), suffix = "_ibge_c9",
@@ -32,7 +32,7 @@ IB <- if (CFG$collection == "col9") {
 } else {
   list(dir = path_raw("ibge_vegetation", "col11"), suffix = "_ibge2026_c11",
        lookup = path_raw("ibge_vegetation", "col11", "ibge2026_vegetation_lookup.csv"),
-       year_ref = 2024, year_sens = 2010, iso_mult = 1000)   # isolation class_id = km x 1000
+       year_ref = 2024, year_sens = 1986, iso_mult = 1000)   # isolation class_id = km x 1000
 }
 # Col. 9: one file per driver (area_<driver>_ibge_c9.csv). Col. 11: one file per
 # driver x year (area_<driver>_ibge2026_c11_<year>.csv); all files of a driver are bound.

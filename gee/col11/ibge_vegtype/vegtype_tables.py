@@ -58,7 +58,7 @@ CONFIG = {
     "isolation_km": [0.5, 1, 2, 5, 10],      # lower bound of codes 1..5 (isolation3.Config.distances)
     "edge_m": [30, 60, 90, 120, 150, 300, 600, 1000],
     "patch_ha": [5, 10, 25, 50, 100],
-    "years": [2010, 2024],                   # ranking year + sensitivity year
+    "years": [1986, 2024],                   # ranking year + sensitivity year (start of series)
     "forest_classes": [3, 5, 6, 49],
     "scale": 30,
     "tile_scale": 4,

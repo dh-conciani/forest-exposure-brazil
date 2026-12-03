@@ -75,7 +75,7 @@ As etapas 2 e 3 só criam tasks para os anos cuja etapa 1 já terminou.
 (classes 3, 5, 6, 49) com o mapa IBGE *Regiões Fitoecológicas* revisão 2026
 (raster MapBiomas `collection10/mapbiomas_brazil_collection10_vegetation_ibge_v4`, legenda em
 `data/raw/ibge_vegetation/col11/ibge2026_vegetation_lookup.csv`) para borda, fragmento, fogo e isolamento
-(mapas 30 m de `isolation/forest_isolation`, banda `s1000_t100`), em 2010 e 2024.
+(mapas 30 m de `isolation/forest_isolation`, banda `s1000_t100`), em 1986 e 2024.
 Uma task por driver × ano (10 CSVs no Drive, `PAPER-DEGRAD-COL11`), copiados para
 `data/raw/ibge_vegetation/col11/` e lidos por `scripts/07_forest_type_ranking.R`.
 Rode antes `vt.inspect()`: mostra as bandas e os ids de classe do raster IBGE (1–14),
