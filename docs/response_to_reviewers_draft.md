@@ -111,6 +111,24 @@ area used as denominator was checked against the module tables (difference ≤ 0
 and year). Atlantic Forest exposure at ≥ 5 km was 9.3 % in 2024 (0.75–9.3 % across source/target
 sizes); in Brazil it rose from 0.59 % (2.7 Mha) in 1986 to 1.05 % (4.2 Mha) in 2024.
 
+**Distance thresholds (0.5–10 km instead of 5–20 km).** The revised thresholds start at 0.5 km
+because much shorter gaps already isolate forest-dependent species with low mobility. In the
+Atlantic Forest, most understory birds do not cross more than 50 m of open vegetation and the most
+sensitive ones avoid 40 m gaps (Martensen et al., 2008); the Lesser Woodcreeper crosses gaps of up
+to ~75 m freely, crosses wider gaps only with stepping stones, flies at most ~145 m over open land
+and is absent from fragments isolated by more than ~120 m (Boscolo et al., 2008). In the Amazon,
+gaps wider than 70 m inhibit crossing for all but the most vagile of 231 forest bird species (Lees &
+Peres, 2009), and most Atlantic Forest species cross only ~150 m of open matrix, rarely more than
+~1.3 km (Hatfield et al., 2018). Thresholds of 0.5, 1 and 2 km therefore capture isolation that is
+already effective for these groups, which a 5 km floor ignored. The upper threshold was lowered
+from 20 to 10 km for two reasons. Ecologically, 10 km already exceeds the gap-crossing distance of
+almost all forest specialists, so longer distances add little information on functional isolation;
+the ≥ 10 km class is also nearly empty in most biomes (2022: 0.58 % of Brazil's forests, 0.05 % in
+the Amazon, 0.15 % in the Caatinga, none in the Pantanal). Computationally, distances are computed
+with a distance transform at 100 m whose search window grows with the largest threshold, and the
+45 source × target × distance combinations had to fit within the Earth Engine task limits for all
+39 years; adding the short-distance classes was only feasible by capping the window at 10 km.
+
 > *R2 3.4: Fire frequency …*
 
 Fire frequency is the number of years a pixel burned between 1985 and year *t*, restricted to pixels
