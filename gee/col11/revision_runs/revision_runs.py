@@ -17,7 +17,8 @@ class_id conventions (same as the module tables / vegtype_tables.py):
   driver "reference"  class_id 0                    forest area (denominator)
   driver "edge"       class_id = upper bound (m)    EXCLUSIVE classes 30..1000
   driver "patch"      class_id = upper bound (ha)   EXCLUSIVE classes 5..100
-  driver "fire"       class_id = number of fires    since 1985 (cumulative frequency)
+  driver "fire"       class_id = number of fires    since 1985 (cumulative frequency;
+                                                     module band = freq*100 + class, decoded)
   driver "isolation"  class_id = lower bound (m)    EXCLUSIVE classes 500..10000, s1000_t100
   driver "burned"     class_id 1 forest burned in year t, 2 any class burned in year t (G2)
 
@@ -37,6 +38,8 @@ import ee
 # >>> settings <<<
 PROJECT = "your-gee-cloud-project"
 INSPECT_ONLY = True
+# Inspected 3 Dec 2026: edge/fire have bands *_1985..*_2025, edge in metres (30, 60, ...),
+# fire = frequency*100 + LULC class, patch band size_<y>, isolation band s1000_t100 present.
 RUNS = ["G2", "G1", "G4"]
 YEARS = list(range(1986, 2025))         # G1 and G2
 
@@ -89,7 +92,10 @@ def edge(y):
 
 
 def fire(y):
-    return _band_for_year(CONFIG["fire"], y).unmask(0)
+    """Number of years burned since 1985. The module band stores
+    frequency * 100 + LULC class (e.g. 3 = forest never burned, 203 = forest burned twice),
+    so the frequency is floor(value / 100); unburned or masked pixels -> 0."""
+    return _band_for_year(CONFIG["fire"], y).divide(100).floor().unmask(0)
 
 
 def patch(y):
