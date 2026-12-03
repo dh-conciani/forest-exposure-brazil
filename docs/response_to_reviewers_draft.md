@@ -8,8 +8,8 @@ All values come from `outputs/col11/tables/` and are regenerated with
 `DEG_COLLECTION=col11 Rscript run_all.R`; the Collection 9 values reviewed in the first round are in
 `outputs/col9/` and compared in Table S10. The previous (Collection 9) version of this draft is
 `docs/response_to_reviewers_draft_col9.md`.
-Markers: **[ISOL]** = waits for the Collection 11 isolation tables (GEE export running);
-**[PENDING G#]** = depends on an optional GEE run (`docs/gee_new_runs.md`).
+Isolation values: Collection 11 GEE export, 1986–2024 (`data/raw/col11/isolation/`, added 3 Dec 2026).
+Markers: **[PENDING G#]** = depends on an optional GEE run (`docs/gee_new_runs.md`).
 
 ---
 
@@ -33,8 +33,12 @@ report (new Fig. S4). The update changes some values, mainly because Collection 
 Cerradão as forest (Cerrado forest area +33 to +38 % relative to Collection 9) and because the
 module's edge and fire products were revised. New Table S10 compares, for every driver and biome,
 the values of the reviewed version (Collection 9) with the revised ones (Collection 11), so the
-reviewers can see exactly what changed; the conclusions of the paper are unchanged
-**[CONFIRM after ISOL]**.
+reviewers can see exactly what changed; the main conclusions are unchanged (rankings of biomes and forest
+types, increase of edge, small-patch and fire exposure). Habitat isolation is the metric that changed
+most: with the module's true-area patch sizes, in which savanna and grassland blocks also act as
+source patches, forest isolated ≥ 5 km in 2022 is 1.0 % of Brazil's forests (Collection 9: 2.1 %),
+9.1 % in the Atlantic Forest (15.0 %) and 2.3 % in the Cerrado (9.9 %), and in the Atlantic Forest
+and Caatinga it no longer increases at ≥ 5 km. **[AUTHORS: confirm this reading]**
 
 ---
 
@@ -153,7 +157,8 @@ fire exposure (2–11 %) and of edge exposure in the Amazon (15 %), but a substa
 increase in edge exposure in the Cerrado (46 %). In the Atlantic Forest the proportion of forest
 within 150 m of an edge increased only because forest area shrank: the absolute edge area decreased
 slightly (share from the denominator 128 %). In the Pampa, exposure increased despite a growing
-denominator. **[ISOL]** isolation values to be added. **[PENDING G1]** We complemented this with an
+denominator. For habitat isolation (≥ 5 km), the shrinking denominator explains 26 % of the increase in
+Brazil, 18 % in the Cerrado and 43 % in the Atlantic Forest, but only 3 % in the Amazon. **[PENDING G1]** We complemented this with an
 analysis restricted to a stable-forest mask (forest in all years 1986–2024): `<result>`.
 
 > *R2 5.7: Correct the direction of isolation-threshold results and explicitly link each reported value to its threshold.*
@@ -168,8 +173,8 @@ drivers and years in Tables S3 and S6a. The literature-based scenario (≤ 150 m
 We ranked biomes by exposure in 2024 for every threshold of every driver (new Fig. S3, Table S6a) and
 measured the agreement among rankings with Kendall's coefficient of concordance (Table S6b).
 Rankings were highly consistent across thresholds (W = 1.00 for edge area and small-sized patches,
-0.97 for fire frequency, `<x>` for isolation **[ISOL]**). The Atlantic Forest was the most exposed
-biome under every edge and small-patch threshold, and the Cerrado or Pantanal under every fire
+0.97 for fire frequency and 0.97 for habitat isolation). The Atlantic Forest was the most exposed
+biome under every edge, small-patch and isolation threshold, and the Cerrado or Pantanal under every fire
 threshold; biome comparisons in the text are therefore robust to threshold choice.
 
 ---
@@ -182,11 +187,13 @@ We agree. The submitted PCA used unstandardized proportions and included Brazil 
 observation, so edge area, with the largest variance, dominated PC1. The PCA was redone (revised
 Fig. 3, Table S5) (a) on standardized variables using the six biomes only (6 × 39 biome-years) and
 (b) on variables centered and scaled within each biome, which removes between-biome differences and
-keeps only joint temporal variation. In (a), PC1 (67.8 %) is associated with the fragmentation
-metrics (loadings 0.68) and separates the historically fragmented biomes (Atlantic Forest, Pampa)
-from the others, while PC2 (30.3 %) is associated almost exclusively with fire (loading −0.96) and
-separates the Pantanal and Cerrado. In (b), PC1 (96.1 %; 98.1 % without fire) reflects the shared
-increase of all metrics over time. **[ISOL]** values will change slightly when isolation is added.
+keeps only joint temporal variation. In (a), PC1 (73.9 %) is associated with the three fragmentation
+metrics (edge area, small-sized patches and habitat isolation; loadings 0.55–0.57) and separates the
+historically fragmented biomes (Atlantic Forest, Pampa) from the others, while PC2 (22.9 %) is
+associated almost exclusively with fire (loading −0.98) and separates the Pantanal and Cerrado. In (b),
+PC1 (81.1 %; 79.6 % without fire) reflects the shared increase of the metrics over time, and PC2
+(16.7 %) is driven by habitat isolation (loading 0.91), whose year-to-year changes are partly
+independent of edge and fire.
 We now interpret explained variance as covariation among metrics, not as the contribution of each
 driver to degradation, and we removed the statement that fragmentation "explained 92 %" of
 degradation.
@@ -197,8 +204,10 @@ They were calculated from raw series. We now report both (revised Fig. S2, Table
 correlations were high for every pair (r = 0.81–1.00), but this mostly reflected shared trends. On
 first differences, edge area and small-sized patches remained associated in five biomes (r = 0.44–0.70,
 significant after BH correction in the Amazon, Caatinga, Atlantic Forest, Pampa and Pantanal), whereas
-fire was not significantly correlated with any fragmentation metric in any biome. **[ISOL]**
-isolation pairs to be added. The text no longer interprets raw correlations as evidence of coupled
+fire was not significantly correlated with any fragmentation metric in any biome. Habitat isolation
+co-varied with small-sized patches on first differences in four biomes (r = 0.63–0.81, BH-adjusted
+p < 0.001 in the Caatinga, Cerrado, Atlantic Forest and Pampa), but not with edge area or fire in any
+biome. The text no longer interprets raw correlations as evidence of coupled
 dynamics.
 
 > *R2 6.3: Apply statistical trend tests … Report significant combinations and revise unsupported claims …*
@@ -208,7 +217,10 @@ We applied the Mann-Kendall test with Sen's slope to each biome × driver × thr
 combinations of edge area, small-sized patches and fire frequency (all 60 fire tests, which are
 cumulative by construction; 76 of 78 fragmentation tests); the exceptions were the widest edge
 classes in the Atlantic Forest (≤ 600 m, no significant trend; ≤ 1,000 m, significant decrease).
-**[ISOL]** isolation tests to be added. The statement that exposure "increased in all biomes" is now
+For habitat isolation (5 thresholds × 6 biomes), 21 of 30 tests showed a significant increase, 6 no
+significant trend (Atlantic Forest and Caatinga at ≥ 2–5 km, Pampa at ≥ 5–10 km) and 2 a significant
+decrease (Atlantic Forest and Caatinga at ≥ 10 km); the Pantanal has no forest ≥ 10 km from a source
+patch. The statement that exposure "increased in all biomes" is now
 qualified accordingly, and fire trends are reported but flagged as cumulative.
 
 > *R2 6.4: Calculate absolute and relative annual rates … Cerrado experienced the fastest increase.*
@@ -218,7 +230,9 @@ scenario thresholds. In relative terms the Cerrado had the fastest increase in e
 (0.45 p.p./yr) and small-sized patches (0.10 p.p./yr), and the Pantanal in fire (0.71 p.p./yr,
 followed by the Cerrado, 0.64 p.p./yr). In absolute terms the Amazon had the fastest increase for
 edge area (2.8 × 10⁵ ha/yr), small-sized patches (4.9 × 10⁴ ha/yr) and fire (4.0 × 10⁵ ha/yr).
-**[ISOL]** isolation rates to be added. The text now distinguishes these two statements (also
+For habitat isolation (≥ 5 km) the Cerrado had the fastest relative increase (0.037 p.p./yr) and the
+Amazon the fastest absolute increase (1.4 × 10⁴ ha/yr); in Brazil isolated forest grew by
+2.5 × 10⁴ ha/yr, from 0.59 % (2.7 Mha) in 1986 to 1.05 % (4.2 Mha) in 2024. The text now distinguishes these two statements (also
 addressing R2 8.2).
 
 > *R2 6.5 / 1.6: Define the ranking method …; rename the Red List.*
