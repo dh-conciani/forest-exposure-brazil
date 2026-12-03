@@ -14,8 +14,8 @@
 # by the very large number of tiny fragments, while the counts show how the
 # forest is being split up.
 #
-# Input: data/raw/col11/fragments/fragments_size_class_col11.csv, one row per
-#   year, level (biome | country), territory_id, product, size_class,
+# Input: data/raw/col11/fragments/fragments_forest_size_class.csv, one row per
+#   year, level (biome | country), territory_id, product, size_basis, size_class,
 #   size_order, n_fragments, total_area_ha, n_fragments_forest, forest_area_ha.
 # Fragments are NATIVE VEGETATION fragments (all native classes dissolved), the
 # same unit used by the small-patch driver (02_fragmentation_patchSize.js):
@@ -34,8 +34,12 @@
 # =============================================================================
 source(here::here("R", "utils.R"))
 
-FRAG_FILE    <- path_raw("col11", "fragments", "fragments_size_class_col11.csv")
-FRAG_PRODUCT <- "col11_old_track"
+FRAG_FILE    <- path_raw("col11", "fragments", "fragments_forest_size_class.csv")
+# produced on the LSMETRICS server by lsmetrics/COL11_FOR_PAPER (see its README)
+FRAG_PRODUCT <- "col11_forest_paper"
+# size class of the fragment part inside the biome (fragments cut at the biome border,
+# as in the GEE exposure scripts); "whole_fragment" is the alternative
+FRAG_SIZE_BASIS <- "inside_territory"
 frag_territory <- c(`1` = "Brazil", `2` = "Amazon", `3` = "Caatinga", `4` = "Cerrado",
                     `5` = "Atlantic Forest", `6` = "Pampa", `7` = "Pantanal")
 # coarse size groups used in the text and in Fig. S5 (bounds match the patch
@@ -49,7 +53,8 @@ if (CFG$collection != "col11" || !file.exists(FRAG_FILE)) {
   message("12: fragment counts exist only for col11 (", FRAG_FILE, ").")
 } else {
   f <- read_csv(FRAG_FILE, show_col_types = FALSE) |>
-    filter(product == FRAG_PRODUCT, year >= CFG$year_start, year <= CFG$year_end) |>
+    filter(product == FRAG_PRODUCT, size_basis == FRAG_SIZE_BASIS,
+           year >= CFG$year_start, year <= CFG$year_end) |>
     mutate(biome = unname(frag_territory[as.character(territory_id)]))
   stopifnot(!anyNA(f$biome), all(c("n_fragments_forest", "forest_area_ha") %in% names(f)))
   # forest-bearing fragments drive every table/figure below; keep native totals aside
