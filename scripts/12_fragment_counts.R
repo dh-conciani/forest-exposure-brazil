@@ -16,7 +16,14 @@
 #
 # Input: data/raw/col11/fragments/fragments_size_class_col11.csv, one row per
 #   year, level (biome | country), territory_id, product, size_class,
-#   size_order, n_fragments, total_area_ha.
+#   size_order, n_fragments, total_area_ha, n_fragments_forest, forest_area_ha.
+# Fragments are NATIVE VEGETATION fragments (all native classes dissolved), the
+# same unit used by the small-patch driver (02_fragmentation_patchSize.js):
+# non-forest native vegetation is habitat, not matrix. size_class is the size of
+# the native fragment. n_fragments_forest = fragments holding >= 1 forest pixel
+# (classes 3, 5, 6, 49); forest_area_ha = forest area inside them. The figure and
+# the forest tables use these two columns; n_fragments/total_area_ha (all native
+# fragments) are kept as landscape context.
 # territory_id: 1 = Brazil (country level), 2-7 = biomes in the order of
 #   FEATURE_ID of the 11.1a statistics tables (checked against the reference
 #   area of brazil-refined-biome-patch-11.1a.xlsx).
@@ -44,7 +51,10 @@ if (CFG$collection != "col11" || !file.exists(FRAG_FILE)) {
   f <- read_csv(FRAG_FILE, show_col_types = FALSE) |>
     filter(product == FRAG_PRODUCT, year >= CFG$year_start, year <= CFG$year_end) |>
     mutate(biome = unname(frag_territory[as.character(territory_id)]))
-  stopifnot(!anyNA(f$biome))
+  stopifnot(!anyNA(f$biome), all(c("n_fragments_forest", "forest_area_ha") %in% names(f)))
+  # forest-bearing fragments drive every table/figure below; keep native totals aside
+  f <- f |> rename(n_native = n_fragments, native_area_ha = total_area_ha,
+                   n_fragments = n_fragments_forest, total_area_ha = forest_area_ha)
   f <- f |> mutate(biome = factor(biome, levels = c("Brazil", CFG$biome_order)),
                    size_group = group_of(size_order))
 
@@ -56,8 +66,9 @@ if (CFG$collection != "col11" || !file.exists(FRAG_FILE)) {
            pct_area = 100 * total_area_ha / sum(total_area_ha)) |>
     ungroup() |>
     arrange(biome, year, size_order) |>
-    select(biome, year, size_class, size_order, n_fragments, pct_fragments,
-           area_ha = total_area_ha, pct_area)
+    select(biome, year, size_class, size_order, n_native, native_area_ha,
+           n_fragments_forest = n_fragments, pct_fragments,
+           forest_area_ha = total_area_ha, pct_area)
   write_tab(s16, "tableS16_fragments_size_class")
 
   # ---- Table S16b: annual totals, mean size and small-fragment shares ---------
