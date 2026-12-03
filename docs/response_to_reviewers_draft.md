@@ -316,8 +316,10 @@ statistics) and state the definition: protected areas excluding APAs (CNUC 2026)
 lands (FUNAI 2026), union without double counting (overlap 10.7 Mha), Collection 11, 2024.
 Estimate: forest (classes 3/5/6/49) in the union ~192 Mha, ~48 % of Brazil's forest (Amazon ~57 %,
 Caatinga ~10 %, Pantanal ~10 %, Cerrado ~8 %, Atlantic Forest ~7 %, Pampa < 1 %). With native
-vegetation as denominator (555.6 Mha) the union is ~37–39 %, matching the 37 % in the text, so the
-sentence should say "native vegetation" (or report ~48 % of forests). Exact values: columns
+vegetation as denominator (555.6 Mha) the union is ~37–39 %, matching the 37 % in the text. Decision (3 Dec 2026): keep forest as
+denominator, so the Discussion sentence ("only 37 % of Brazil's forests ...") changes to the exact
+forest value (~48 %). Export: gee/col11/protected_forest/ (PR #9) ->
+protected_forest_col11_2024_summary.csv. Exact values: columns
 pct_forest_ucNoApa_or_ti and pct_native_ucNoApa_or_ti of `forest_protected_union_col11.js` (R2 8.8
 folder, not run yet).
 
