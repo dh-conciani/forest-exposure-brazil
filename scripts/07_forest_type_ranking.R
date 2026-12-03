@@ -34,8 +34,12 @@ IB <- if (CFG$collection == "col9") {
        lookup = path_raw("ibge_vegetation", "col11", "ibge2026_vegetation_lookup.csv"),
        year_ref = 2024, year_sens = 2010, iso_mult = 1000)   # isolation class_id = km x 1000
 }
-ib_file <- function(x) file.path(IB$dir, paste0("area_", x, IB$suffix, ".csv"))
-if (!file.exists(ib_file("reference")) || !file.exists(IB$lookup)) {
+# Col. 9: one file per driver (area_<driver>_ibge_c9.csv). Col. 11: one file per
+# driver x year (area_<driver>_ibge2026_c11_<year>.csv); all files of a driver are bound.
+ib_files <- function(x) list.files(IB$dir, paste0("^area_", x, IB$suffix, "(_[0-9]{4})?\\.csv$"),
+                                   full.names = TRUE)
+ib_has <- function(x) length(ib_files(x)) > 0
+if (!ib_has("reference") || !file.exists(IB$lookup)) {
   message("07: IBGE vegetation-type tables not found in ", IB$dir,
           " - run gee/col11/ibge_vegtype/vegtype_tables.py and copy the CSVs there.")
 } else {
@@ -49,15 +53,15 @@ forest_types <- c(
   "Floresta Ombrófila Aberta"        = "OOF - Open Ombrophilous Forest",
   "Floresta Estacional Sempre-Verde" = "ESF - Evergreen Seasonal Forest")
 
-rd <- function(x) read_csv(ib_file(x), show_col_types = FALSE) |>
-  select(territory, year, class_id, area)
+rd <- function(x) purrr::map_dfr(ib_files(x), \(f) read_csv(f, show_col_types = FALSE) |>
+  select(territory, year, class_id, area))
 ref <- rd("reference") |> select(territory, year, forest_ha = area)
 
 sc <- CFG$scenario
 exp_type <- bind_rows(
   rd("edge")      |> filter(class_id <= sc$edge)  |> mutate(driver = "Edge area"),
   rd("patch")     |> filter(class_id <= sc$patch) |> mutate(driver = "Small-sized patches"),
-  if (file.exists(ib_file("isolation")))
+  if (ib_has("isolation"))
     rd("isolation") |> filter(class_id >= sc$isolation * IB$iso_mult) |> mutate(driver = "Habitat isolation"),
   rd("firecount") |> filter(class_id >= sc$fire)  |> mutate(driver = "Fire frequency")) |>
   group_by(territory, year, driver) |> summarise(exposed_ha = sum(area)) |> ungroup() |>

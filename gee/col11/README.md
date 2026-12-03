@@ -68,3 +68,14 @@ o script roda em 3 etapas (`CONFIG.step`):
 3. CSVs de área: uma redução agrupada por ano sobre o mapa de 30 m já gravado.
 
 As etapas 2 e 3 só criam tasks para os anos cuja etapa 1 já terminou.
+
+## ibge_vegtype/ (Box 1 / Tabela S12)
+
+`vegtype_tables.py` (Colab: `run_vegtype_tables_colab.ipynb`) cruza a floresta Col. 11
+(classes 3, 5, 6, 49) com o mapa IBGE *Regiões Fitoecológicas* revisão 2026
+(`users/dh-conciani/VG_REG_FITO_2026`) para borda, fragmento, fogo e isolamento
+(mapas 30 m de `isolation/forest_isolation`, banda `s1000_t100`), em 2010 e 2024.
+Uma task por driver × ano (11 CSVs no Drive, `PAPER-DEGRAD-COL11`), copiados para
+`data/raw/ibge_vegetation/col11/` e lidos por `scripts/07_forest_type_ranking.R`.
+Rode antes `vt.inspect()`: mostra o campo de classe do IBGE (detectado automaticamente),
+histogramas de borda/fogo e confere todos os insumos de todos os anos.
