@@ -11,9 +11,19 @@ r.external --overwrite --quiet input="$combo_tif" output="combo"
 g.region raster="id_$y" align="id_$y"
 
 # identical grids are required (same check as 03e)
-key() { r.info -g map="$1" | grep -E '^(north|south|east|west|nsres|ewres|rows|cols)=' | tr '\n' ' '; }
-[[ "$(key "id_$y")" == "$(key "nat_$y")" ]]   || { echo "Grid mismatch id vs native mask"; key "id_$y"; key "nat_$y"; exit 1; }
-[[ "$(key "id_$y")" == "$(key combo)" ]]      || { echo "Grid mismatch id vs territory combo"; key "id_$y"; key combo; exit 1; }
+# (rows/cols equal; bounds and resolution within 1e-7 degree - the native mask TIFF
+#  differs from the GRASS-exported rasters only by float rounding, ~1e-11 degree)
+key() { r.info -g map="$1" | grep -E '^(north|south|east|west|nsres|ewres|rows|cols)=' | sort | tr '\n' ' '; }
+same() {
+  python3 - "$(key "$1")" "$(key "$2")" <<'PY'
+import sys
+a, b = (dict(kv.split("=") for kv in s.split()) for s in sys.argv[1:3])
+ok = all(a[k] == b[k] for k in ("rows", "cols")) and all(abs(float(a[k]) - float(b[k])) < 1e-7 for k in a if k not in ("rows", "cols"))
+sys.exit(0 if ok else 1)
+PY
+}
+same "id_$y" "nat_$y" || { echo "Grid mismatch id vs native mask"; key "id_$y"; key "nat_$y"; exit 1; }
+same "id_$y" combo    || { echo "Grid mismatch id vs territory combo"; key "id_$y"; key combo; exit 1; }
 
 tmp="${out%.gz}.tmp"
 echo "r.stats started $(date '+%F %T')"
