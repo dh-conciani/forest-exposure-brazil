@@ -77,7 +77,7 @@ trend_file <- path_tab("tableS3_trends_mannkendall_sen.csv")
 n_inc <- n_tot <- NA
 if (file.exists(trend_file)) {
   tr <- read_csv(trend_file, show_col_types = FALSE) |> filter(biome != "Brazil")
-  n_inc <- sum(tr$trend == "increase", na.rm = TRUE); n_tot <- nrow(tr)
+  n_inc <- sum(tr$trend == "increase", na.rm = TRUE); n_tot <- sum(tr$trend != "insufficient data", na.rm = TRUE)  # testable series only (Pantanal isolation >= 10 km is 0 in every year)
 }
 
 # ---- (1) Indicator icons -----------------------------------------------------
