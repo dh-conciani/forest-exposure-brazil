@@ -102,9 +102,9 @@ outside Brazil are not considered (now a stated limitation for border regions). 
 are native-vegetation patches (all native classes), as in the reviewed version, and only forest
 pixels are counted **[CONFIRM D2]**. All 45 combinations of source size, target size and distance are
 reported (Table S6c); the main scenario is sources ≥ 1,000 ha, targets ≤ 100 ha, ≥ 5 km. The forest
-area used as denominator was checked against the module tables (difference `<x>` %) **[ISOL]**.
-Atlantic Forest exposure at ≥ 5 km was `<x>` % in 2024 (`<x>`–`<x>` % across source/target sizes)
-**[ISOL]**.
+area used as denominator was checked against the module tables (difference ≤ 0.1 % in every biome
+and year). Atlantic Forest exposure at ≥ 5 km was 9.3 % in 2024 (0.75–9.3 % across source/target
+sizes); in Brazil it rose from 0.59 % (2.7 Mha) in 1986 to 1.05 % (4.2 Mha) in 2024.
 
 > *R2 3.4: Fire frequency …*
 
@@ -158,8 +158,8 @@ analysis restricted to a stable-forest mask (forest in all years 1986–2024): `
 
 > *R2 5.7: Correct the direction of isolation-threshold results and explicitly link each reported value to its threshold.*
 
-Corrected. Every range in the text now states the thresholds that bound it (e.g. "`<x>` % (≥ 10 km)
-to `<x>` % (≥ 0.5 km)" **[ISOL]**), and threshold-specific values are provided for all biomes,
+Corrected. Every range in the text now states the thresholds that bound it (e.g. Atlantic Forest isolation in 2024: "5.8 % (≥ 10 km)
+to 14.6 % (≥ 0.5 km)"), and threshold-specific values are provided for all biomes,
 drivers and years in Tables S3 and S6a. The literature-based scenario (≤ 150 m, ≤ 50 ha, ≥ 5 km,
 ≥ 1 fire) is used consistently for all single-value comparisons.
 
@@ -259,8 +259,8 @@ residual one; nevertheless we now describe fire as a widespread and increasing *
 
 The values in the reviewed text were correct for Collection 9 (4.9 % at ≥ 20 km to 15.0 % at ≥ 5 km in
 2022); the figure used a different y-scale. In the revised version Fig. 1c and the text are generated
-from the same Collection 11 table: Atlantic Forest isolation in 2024 ranges from `<x>` % (≥ 10 km) to
-`<x>` % (≥ 0.5 km) **[ISOL]**.
+from the same Collection 11 table: Atlantic Forest isolation in 2024 ranges from 5.8 % (≥ 10 km) to
+14.6 % (≥ 0.5 km).
 
 > *R2 8.4: Quantify the description of the Atlantic Forest as relatively stable.*
 
