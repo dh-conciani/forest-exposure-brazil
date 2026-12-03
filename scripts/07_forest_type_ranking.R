@@ -6,7 +6,7 @@
 #   R2 6.5  Ranking method made explicit: reference year 2022, literature-based
 #           scenario (edge <= 150 m, patches <= 50 ha, isolation >= 5 km, >= 1 fire),
 #           equal weights; sensitivity to (i) leave-one-driver-out, (ii) rank-sum vs
-#           mean-% aggregation, (iii) reference year 2010.
+#           mean-% aggregation, (iii) reference year 2010 (Col. 9) / 1986 (Col. 11).
 #   R1 Box 1 / R2 8.9  Sequential colour scale (RdPu) instead of Spectral; caption
 #           written once.
 #   R1 Box 1  "edge effects affected 8%" now states the distance (<= 150 m).
