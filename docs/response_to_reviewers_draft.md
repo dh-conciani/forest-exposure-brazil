@@ -311,7 +311,13 @@ the Atlantic Forest and 1.6 % in the Pampa (Brazil: 8.2 %, 32.8 Mha).
 
 > *R2 8.8: Protected forests (37 %).*
 
-**[PENDING G6]** Method, sources (CNUC/MMA and FUNAI, reference dates) and results by biome added.
+**[PENDING: source of the 37 %]** The sentence will cite its source (MapBiomas land-tenure statistics,
+protected areas + Indigenous lands). Check (MapBiomas platform API, Col. 11, 2024, forest classes
+3/5/6/49, CNUC 2026 all categories incl. APAs, FUNAI 2026): forest in protected areas 29.3 %, in
+Indigenous lands 26.9 % (sum 56.2 %, double-counting overlaps). The exact union is between 29.3 % and
+56.2 % and will come from `forest_protected_union_col11.js` (R2 8.8 folder, not run yet). The 37 % is
+not reproduced with these layers; confirm which definition/base produced it (e.g. strict protection +
+Indigenous lands) before writing the answer.
 
 ---
 
