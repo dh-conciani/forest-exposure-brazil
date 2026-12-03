@@ -18,7 +18,8 @@ scripts <- c(
   "07_forest_type_ranking.R",       # Figure 4 / Box 1, Table S8
   "08_text_consistency_checks.R",   # numbers quoted in the text vs. recomputed (col9)
   "09_edge_age.R",                  # Figure S4, Table S9 (col11)
-  "10_compare_collections.R"        # Table S10, col9 vs col11 (needs both runs)
+  "10_compare_collections.R",       # Table S10, col9 vs col11 (needs both runs)
+  "11_graphical_abstract.R"         # graphical abstract (map + trends by biome)
 )
 for (s in scripts) {
   message("\n==== ", s, " ====")
