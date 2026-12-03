@@ -21,6 +21,9 @@ run_year() {
   local log="$FP_LOGS/crosstab_${y}.log"
   if [[ -s "$out" ]]; then echo "[$y] exists, skipping ($out)"; return 0; fi
   local ms="$LOC/y$y"
+  # a year already running in another launch is skipped; a lock left by a killed run is removed
+  if pgrep -f "COL11FP/y$y( |$)" >/dev/null 2>&1; then echo "[$y] already running elsewhere, skipping"; return 0; fi
+  rm -f "$ms/.gislock"
   local flag=(); [[ -d "$ms" ]] || flag=(-c)
   echo "[$y] started $(date '+%F %T') - log: $log"
   grass "${flag[@]}" "$ms" --exec bash "$FP_ROOT/scripts/crosstab_year_grass.sh" \
