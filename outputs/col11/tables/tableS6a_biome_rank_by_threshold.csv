@@ -77,6 +77,36 @@ Small-sized patches,10,Pantanal,0.34076275203367457,5
 Small-sized patches,25,Pantanal,0.5448935479364538,5
 Small-sized patches,50,Pantanal,0.7611177625614556,5
 Small-sized patches,100,Pantanal,1.01090539624266,5
+Habitat isolation,0.5,Amazon,0.5582428766062297,5
+Habitat isolation,1,Amazon,0.45544372456850313,5
+Habitat isolation,2,Amazon,0.3379744110848253,5
+Habitat isolation,5,Amazon,0.16195900998795534,5
+Habitat isolation,10,Amazon,0.05235066267919532,5
+Habitat isolation,0.5,Caatinga,1.343120778752988,4
+Habitat isolation,1,Caatinga,1.1607574232753504,4
+Habitat isolation,2,Caatinga,0.8951124253899202,4
+Habitat isolation,5,Caatinga,0.3988199351392396,4
+Habitat isolation,10,Caatinga,0.15010052732570014,4
+Habitat isolation,0.5,Cerrado,5.7212934013059185,2
+Habitat isolation,1,Cerrado,5.00661584230935,2
+Habitat isolation,2,Cerrado,4.091272448889954,3
+Habitat isolation,5,Cerrado,2.4217275440417585,3
+Habitat isolation,10,Cerrado,1.1413458746088991,3
+Habitat isolation,0.5,Atlantic Forest,14.614999431753068,1
+Habitat isolation,1,Atlantic Forest,13.776137471755824,1
+Habitat isolation,2,Atlantic Forest,12.431220835423998,1
+Habitat isolation,5,Atlantic Forest,9.29749659180129,1
+Habitat isolation,10,Atlantic Forest,5.796952864704338,1
+Habitat isolation,0.5,Pampa,5.575330155587141,3
+Habitat isolation,1,Pampa,4.939275721925161,3
+Habitat isolation,2,Pampa,4.204424851757405,2
+Habitat isolation,5,Pampa,2.915329551881068,2
+Habitat isolation,10,Pampa,1.514503203041912,2
+Habitat isolation,0.5,Pantanal,0.2277400284529185,6
+Habitat isolation,1,Pantanal,0.12411366281002469,6
+Habitat isolation,2,Pantanal,0.05325698290091148,6
+Habitat isolation,5,Pantanal,7.422944875854977e-4,6
+Habitat isolation,10,Pantanal,0,6
 Fire frequency,1,Amazon,6.33464393218883,3
 Fire frequency,2,Amazon,2.5797727266040127,3
 Fire frequency,3,Amazon,1.2598897192798184,3
