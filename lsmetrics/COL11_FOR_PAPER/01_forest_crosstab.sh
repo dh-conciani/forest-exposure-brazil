@@ -8,6 +8,10 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/config.sh"
 
+# only one launch at a time: a second launch exits instead of competing for RAM
+exec 9>"$FP_LOGS/01_forest_crosstab.lock"
+if ! flock -n 9; then echo "Another 01_forest_crosstab.sh is already running - not starting a second one."; exit 1; fi
+
 export LOC="$FP_GRASSDB/$FP_LOCATION"
 first_year="$(echo $YEARS | awk '{print $1}')"
 if [[ ! -d "$LOC/PERMANENT" ]]; then
