@@ -2,13 +2,13 @@
 
 Code and data to reproduce the tables, statistics and figures of
 
-> Conciani et al. *Tracking the decline: forest exposure to degradation drivers in Brazil, 1986–2022.*
+> Conciani et al. *Tracking the decline: forest exposure to degradation drivers in Brazil, 1986–2024.*
 > Perspectives in Ecology and Conservation (revised submission, PECON-D-26-00178).
 
 The repository is frozen at the release cited in the paper (`vX.Y.Z`, DOI: `10.5281/zenodo.XXXXXXX` — **to be minted on Zenodo after the final run**).
 It documents *exactly* what was run for the paper. The operational MapBiomas
 Degradation Module (<https://github.com/mapbiomas/brazil-degradation>) has since moved to
-Collection 10.1 / Fire Collection 4.1 and other parameters; see [`gee/README.md`](gee/README.md)
+Collection 10.1 / Fire Collection 4.1 and other parameters (the revised paper uses LULC Collection 11 and Fire Collection 5, in `gee/col11/`); see [`gee/README.md`](gee/README.md)
 for the mapping between the two.
 
 ## What is measured
@@ -147,3 +147,15 @@ Inputs in `data/raw/` are the exact CSV exports used in the paper.
 ## License
 
 Code: MIT. Data: CC-BY 4.0 (MapBiomas).
+
+## Fragment metrics
+
+Patch size, fragment counts and fragment area follow the fragment-area algorithm of
+LSMetrics (8-neighbour clumps of native vegetation, summed area), adapted and optimized
+for all of Brazil at 30 m in the MapBiomas Degradation Module and in
+`lsmetrics/COL11_FOR_PAPER/`:
+
+Niebuhr, B. B. S., Martello, F., Ribeiro, J. W., Vancine, M. H., Muylaert, R. L., Campos,
+V. E. W., … Ribeiro, M. C. (2018). Landscape Metrics (LSMetrics): a spatially explicit tool
+for calculating connectivity and other ecologically-scaled landscape metrics. In
+preparation. https://github.com/LEEClab/LS_METRICS
