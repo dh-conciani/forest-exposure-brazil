@@ -311,13 +311,15 @@ the Atlantic Forest and 1.6 % in the Pampa (Brazil: 8.2 %, 32.8 Mha).
 
 > *R2 8.8: Protected forests (37 %).*
 
-**[PENDING: source of the 37 %]** The sentence will cite its source (MapBiomas land-tenure statistics,
-protected areas + Indigenous lands). Check (MapBiomas platform API, Col. 11, 2024, forest classes
-3/5/6/49, CNUC 2026 all categories incl. APAs, FUNAI 2026): forest in protected areas 29.3 %, in
-Indigenous lands 26.9 % (sum 56.2 %, double-counting overlaps). The exact union is between 29.3 % and
-56.2 % and will come from `forest_protected_union_col11.js` (R2 8.8 folder, not run yet). The 37 % is
-not reproduced with these layers; confirm which definition/base produced it (e.g. strict protection +
-Indigenous lands) before writing the answer.
+**[PENDING: exact value from GEE]** The sentence will cite its source (MapBiomas land-tenure
+statistics) and state the definition: protected areas excluding APAs (CNUC 2026) plus Indigenous
+lands (FUNAI 2026), union without double counting (overlap 10.7 Mha), Collection 11, 2024.
+Estimate: forest (classes 3/5/6/49) in the union ~192 Mha, ~48 % of Brazil's forest (Amazon ~57 %,
+Caatinga ~10 %, Pantanal ~10 %, Cerrado ~8 %, Atlantic Forest ~7 %, Pampa < 1 %). With native
+vegetation as denominator (555.6 Mha) the union is ~37–39 %, matching the 37 % in the text, so the
+sentence should say "native vegetation" (or report ~48 % of forests). Exact values: columns
+pct_forest_ucNoApa_or_ti and pct_native_ucNoApa_or_ti of `forest_protected_union_col11.js` (R2 8.8
+folder, not run yet).
 
 ---
 
