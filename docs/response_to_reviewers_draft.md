@@ -33,12 +33,13 @@ report (new Fig. S4). The update changes some values, mainly because Collection 
 Cerradão as forest (Cerrado forest area +33 to +38 % relative to Collection 9) and because the
 module's edge and fire products were revised. New Table S10 compares, for every driver and biome,
 the values of the reviewed version (Collection 9) with the revised ones (Collection 11), so the
-reviewers can see exactly what changed; the main conclusions are unchanged (rankings of biomes and forest
-types, increase of edge, small-patch and fire exposure). Habitat isolation is the metric that changed
-most: with the module's true-area patch sizes, in which savanna and grassland blocks also act as
-source patches, forest isolated ≥ 5 km in 2022 is 1.0 % of Brazil's forests (Collection 9: 2.1 %),
-9.1 % in the Atlantic Forest (15.0 %) and 2.3 % in the Cerrado (9.9 %), and in the Atlantic Forest
-and Caatinga it no longer increases at ≥ 5 km. **[AUTHORS: confirm this reading]**
+reviewers can see exactly what changed; the increase of edge, small-patch and fire exposure is unchanged. The largest change is in habitat
+isolation. In Collection 11, source and target patches come from the module's 30 m true-area
+patch-size product instead of a natural-vegetation mask resampled to 100 m, so narrow strips of native
+vegetation (riparian forests, savanna corridors) now connect fragments into large source patches, and
+less forest is classified as isolated (≥ 5 km in 2022: 1.0 % of Brazil's forests vs 2.1 % in
+Collection 9; Atlantic Forest 9.1 % vs 15.0 %; Cerrado 2.3 % vs 9.9 %). The Atlantic Forest remains
+the most isolated biome under every threshold.
 
 ---
 
