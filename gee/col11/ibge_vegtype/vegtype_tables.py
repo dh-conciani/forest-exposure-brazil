@@ -2,7 +2,8 @@
 Box 1 / Supplementary Table S12 (Collection 11): forest area exposed to each degradation
 driver by IBGE vegetation type, IBGE "Regioes Fitoecologicas e Outras Areas", 2026
 technical revision (VG_REG_FITO_2026, released 20 Mar 2026; adds Floresta Estacional
-Sempre-Verde and Refugios Vegetacionais), in the same exclusive-class format as the
+Sempre-Verde and Refugios Vegetacionais), rasterized by MapBiomas
+(mapbiomas_brazil_collection10_vegetation_ibge_v4), in the same exclusive-class format as the
 Col. 9 tables (data/raw/ibge_vegetation/area_<driver>_ibge_c9.csv).
 
 Outputs (Google Drive, folder CONFIG["drive_folder"]), ONE TASK PER DRIVER x YEAR so that
@@ -13,8 +14,8 @@ no task gets near the 12 h limit:
   area_firecount_ibge2026_c11_<y>  number of fires since 1985          class_id = count (1..)
   area_isolation_ibge2026_c11_<y>  isolation, main scenario            class_id = lower bound (km x 1000)
                                    (source >= 1000 ha, target <= 100 ha: band s1000_t100)
-  ibge2026_vegetation_lookup       territory id -> IBGE class name (and the number of polygons)
 Columns: territory (IBGE vegetation id), year, class_id, area (ha).
+Territory ids = IBGE class ids, names in data/raw/ibge_vegetation/col11/ibge2026_vegetation_lookup.csv.
 Copy all CSVs to data/raw/ibge_vegetation/col11/ and run DEG_COLLECTION=col11 Rscript run_all.R
 (scripts/07_forest_type_ranking.R binds the per-year files).
 
@@ -25,7 +26,7 @@ ee.Image.pixelArea() at 30 m. Isolation comes from the 30 m maps of the 3-step p
 Colab: run_vegtype_tables_colab.ipynb (same folder), or set PROJECT below, paste the file
 in a cell and run it. Order:
   1. INSPECT_ONLY = True  -> prints the asset structure, a value histogram of the edge and
-     fire bands, the IBGE fields and class names, and checks every input for every year.
+     fire bands, the IBGE band and class ids, and checks every input for every year.
   2. INSPECT_ONLY = False -> starts the exports (skips tasks already running/completed).
 """
 import re
@@ -40,11 +41,12 @@ PUB = "projects/mapbiomas-brazil/assets/DEGRADATION/COLLECTION-11"
 CONFIG = {
     "lulc": "projects/mapbiomas-public/assets/brazil/lulc/collection11/"
             "mapbiomas_brazil_collection11_coverage_v3",
-    # IBGE phytoecological regions, 2026 revision (FeatureCollection)
-    "ibge_veg": "projects/earthengine-legacy/assets/users/dh-conciani/VG_REG_FITO_2026",
-    # attribute holding the class name. "auto" = the text field whose values include
-    # "Floresta Ombrofila/Ombrófila ..." (the 2019 layer used "legenda_1").
-    "veg_field": "auto",
+    # IBGE phytoecological regions, 2026 revision, rasterized by MapBiomas (Image, 30 m).
+    # Pixel value = class id, legend in data/raw/ibge_vegetation/col11/ibge2026_vegetation_lookup.csv
+    "ibge_veg": "projects/mapbiomas-public/assets/brazil/lulc/collection10/"
+                "mapbiomas_brazil_collection10_vegetation_ibge_v4",
+    "veg_band": 0,                           # band index or name (inspect() prints the names)
+    "veg_ids": list(range(1, 15)),           # 1..14 (14 = Savana-estépica)
     # one multi-band image, one band per year (band name contains the year)
     "edge": f"{PUB}/public/degradation_edge_area_col11_v1",
     "fire": f"{PUB}/public/degradation_fireFrequency_col11_v1",
@@ -110,35 +112,12 @@ def _classed(driver, y):
     raise ValueError(driver)
 
 
-def _resolve_veg_field(fc):
-    """CONFIG['veg_field'], or (auto) the text field whose values contain 'Floresta Ombr'."""
-    if CONFIG["veg_field"] != "auto":
-        return CONFIG["veg_field"]
-    first = fc.first().toDictionary().getInfo()
-    for k, v in first.items():
-        if not isinstance(v, str):
-            continue
-        vals = fc.aggregate_array(k).distinct().getInfo()
-        if any(re.search(r"Floresta\s+Ombr", str(x)) for x in vals) and len(vals) < 60:
-            print(f"veg_field = '{k}' ({len(vals)} classes)")
-            CONFIG["veg_field"] = k
-            return k
-    raise ValueError("No IBGE field with 'Floresta Ombrófila ...' values; set CONFIG['veg_field'] "
-                     f"to one of {list(first)}")
-
-
 def _veg():
-    """IBGE polygons -> integer raster; ids follow the sorted list of class names."""
-    fc = ee.FeatureCollection(CONFIG["ibge_veg"])
-    field = _resolve_veg_field(fc)
-    names = fc.aggregate_array(field).distinct().sort()
-    ids = ee.List.sequence(1, names.size())
-    coded = fc.map(lambda f: f.set("veg_id", ids.get(names.indexOf(f.get(field)))))
-    img = coded.reduceToImage(["veg_id"], ee.Reducer.first()).toInt().rename("territory")
-    lookup = ee.FeatureCollection(ids.map(lambda i: ee.Feature(None, {
-        "id_class": i, "legenda_1": names.get(ee.Number(i).subtract(1)),
-        "n_polygons": fc.filter(ee.Filter.eq(field, names.get(ee.Number(i).subtract(1)))).size()})))
-    return img, lookup, fc.geometry().bounds()
+    """IBGE vegetation raster (class id 1..14) and its region."""
+    img = ee.Image(CONFIG["ibge_veg"]).select(CONFIG["veg_band"]).toInt().rename("territory")
+    ids = CONFIG["veg_ids"]
+    img = img.updateMask(img.remap(ids, [1] * len(ids), 0))
+    return img, ee.Image(CONFIG["lulc"]).geometry()      # bounded Brazil footprint
 
 
 def _table(driver, y, terr, region):
@@ -176,7 +155,7 @@ def _task_states():
 def check_inputs(drivers=None, years=None):
     """Fail fast: every input asset / band exists for every driver x year. Returns problems."""
     drivers, years = drivers or DRIVERS, years or CONFIG["years"]
-    bad = []
+    bad = [] if _exists(CONFIG["ibge_veg"]) else [f"IBGE asset not found: {CONFIG['ibge_veg']}"]
     lulc_bands = ee.Image(CONFIG["lulc"]).bandNames().getInfo()
     for y in years:
         if f"classification_{y}" not in lulc_bands:
@@ -219,13 +198,11 @@ def inspect():
                    ("fire", _band_for_year(CONFIG["fire"], y))):
         h = img.reduceRegion(ee.Reducer.frequencyHistogram(), win, 300, maxPixels=1e9).getInfo()
         print(f"{k} {y} histogram (300 m sample):", h)
-    fc = ee.FeatureCollection(CONFIG["ibge_veg"])
-    print("IBGE fields:", fc.first().propertyNames().getInfo(), "| n features:", fc.size().getInfo())
-    try:
-        f = _resolve_veg_field(fc)
-        print(f, "values:", fc.aggregate_array(f).distinct().sort().getInfo())
-    except ValueError as e:
-        print(e)
+    veg = ee.Image(CONFIG["ibge_veg"])
+    print("IBGE bands:", veg.bandNames().getInfo())
+    h = veg.select(CONFIG["veg_band"]).reduceRegion(
+        ee.Reducer.frequencyHistogram(), veg.geometry(), 5000, maxPixels=1e10, bestEffort=True).getInfo()
+    print("IBGE class ids (5 km sample, expected 1..14):", h)
     check_inputs()
 
 
@@ -233,9 +210,9 @@ def run(drivers=None, years=None):
     drivers, years = drivers or DRIVERS, years or CONFIG["years"]
     if check_inputs(drivers, years):
         raise SystemExit("Fix the inputs above (or drop that driver/year) before exporting.")
-    terr, lookup, region = _veg()
+    terr, region = _veg()
     states = _task_states()
-    jobs = [("ibge2026_vegetation_lookup", lookup, ["id_class", "legenda_1", "n_polygons"])]
+    jobs = []
     for d in drivers:
         for y in years:
             jobs.append((f"area_{d}_ibge2026_c11_{y}", _table(d, y, terr, region),
@@ -256,7 +233,7 @@ def status():
     """State of this script's tasks (by description)."""
     st = _task_states()
     for k in sorted(st):
-        if k and (k.startswith("area_") and "ibge2026" in k or k.startswith("ibge2026")):
+        if k and k.startswith("area_") and "ibge2026" in k:
             print(f"{st[k]:10s} {k}")
 
 
