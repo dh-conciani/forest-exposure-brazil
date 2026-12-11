@@ -311,13 +311,24 @@ the Atlantic Forest and 1.6 % in the Pampa (Brazil: 8.2 %, 32.8 Mha).
 
 > *R2 8.8: Protected forests (37 %).*
 
-**[PENDING: source of the 37 %]** The sentence will cite its source (MapBiomas land-tenure statistics,
-protected areas + Indigenous lands). Check (MapBiomas platform API, Col. 11, 2024, forest classes
-3/5/6/49, CNUC 2026 all categories incl. APAs, FUNAI 2026): forest in protected areas 29.3 %, in
-Indigenous lands 26.9 % (sum 56.2 %, double-counting overlaps). The exact union is between 29.3 % and
-56.2 % and will come from `forest_protected_union_col11.js` (R2 8.8 folder, not run yet). The 37 % is
-not reproduced with these layers; confirm which definition/base produced it (e.g. strict protection +
-Indigenous lands) before writing the answer.
+We thank the reviewer. The figure has been recomputed with an explicit method, sources and reference
+year, and the sentence was corrected. Forest (MapBiomas Collection 11 classes 3, 5, 6 and 49) in 2024
+was crossed with the union of Conservation Units (CNUC/MMA, 2026 edition, all SNUC categories except
+Environmental Protection Areas – APAs, IUCN category V, which allow private land and land-use change)
+and Indigenous Lands (FUNAI, 2026 edition, all phases). Both layers are the ones distributed by the
+MapBiomas platform. Polygons were rasterised on the 30 m Collection 11 grid and each pixel was counted
+once, so the 9.8 Mha of forest where Conservation Units and Indigenous Lands overlap is not double
+counted (Google Earth Engine script `gee/col11/protected_forest/`; Table S11).
+
+In 2024, 196.8 Mha of Brazil's 400.1 Mha of forest (49.2 %) were under formal protection: 24.8 % in
+Conservation Units and 26.9 % in Indigenous Lands (2.5 % in both). The share is highly uneven among
+biomes: Amazon 58.2 %, Caatinga 20.6 %, Atlantic Forest 10.7 %, Pantanal 10.4 %, Cerrado 9.1 % and
+Pampa 0.7 %, and 96 % of all protected forest lies in the Amazon. Including APAs would raise the
+national figure to 53.2 %. The 37 % in the submitted version referred to an earlier, less explicit
+computation and has been replaced. The Discussion now reads: "about half (49 %) of Brazil's forests are
+under formal protection in Conservation Units (excluding Environmental Protection Areas) or Indigenous
+Lands, but 96 % of this protected forest lies in the Amazon; elsewhere protection covers only 0.7–21 %
+of the forest" (Table S11).
 
 ---
 

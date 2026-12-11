@@ -19,7 +19,8 @@ scripts <- c(
   "08_text_consistency_checks.R",   # numbers quoted in the text vs. recomputed (col9)
   "09_edge_age.R",                  # Figure S4, Table S9 (col11)
   "10_compare_collections.R",       # Table S10, col9 vs col11 (needs both runs)
-  "11_graphical_abstract.R"         # graphical abstract (map + trends by biome)
+  "11_graphical_abstract.R",        # graphical abstract (map + trends by biome)
+  "13_protected_forest.R"           # Table S11, forest under formal protection 2024 (col11, R2 8.8)
 )
 for (s in scripts) {
   message("\n==== ", s, " ====")
