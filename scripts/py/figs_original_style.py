@@ -26,7 +26,7 @@ specs = [
   [30,60,90,120,150,300,600,1000], True,
   ["1-30","31-60","61-90","91-120","121-150","151-300","301-600","601-1000"]),
  ("Small-sized patches", "b)", "Small-Sized Patches\nin hectares", "Small-Sized Patches",
-  [5,10,25,50,100], True, ["<5","5-<10","10-<25","25-<50","50-<100"]),
+  [5,10,25,50,100], True, ["1-5","6-10","11-25","26-50","51-100"]),
  ("Habitat isolation", "c)", "Habitat Isolation\nin kilometers", "Habitat Isolation",
   [0.5,1,2,5,10], False, ["0.5-<1","1-<2","2-<5","5-<10","≥10"]),
  ("Fire frequency", "d)", "Fire Frequency\n(times, 1985-2024)", "Fire Frequency",
@@ -135,7 +135,7 @@ for i in range(m.shape[0]):
         v = m.values[i, j]
         ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=27,
                 color="white" if v > 45 else "black")
-ax.set_xticks(range(4), ["Edge Area\n(≤150 m)", "Small-Sized Patches\n(<50 ha)",
+ax.set_xticks(range(4), ["Edge Area\n(≤150 m)", "Small-Sized Patches\n(≤50 ha)",
                          "Habitat Isolation\n(≥5 km)", "Fire\n(≥1 since 1985)"],
               rotation=45, ha="right", rotation_mode="anchor", fontsize=26, color="#4d4d4d")
 ax.set_yticks(range(m.shape[0]), b.type, fontsize=26, color="#4d4d4d")
