@@ -24,3 +24,14 @@ Classification system: IBGE (2012) *Manual Técnico da Vegetação Brasileira*, 
 
 `scripts/07_forest_type_ranking.R` reads these files when `DEG_COLLECTION=col11`
 (ranking year 2024, sensitivity year 1986).
+
+## Exports of 3 Dec 2026 (in this folder)
+
+Copied from the Drive folder `PAPER-DEGRAD-COL11` (1986 and 2024; 2010 was exported but is not
+used). Two quirks, both handled in `scripts/07_forest_type_ranking.R` (`IB$swap`, `IB$fire_encoded`)
+and fixed in `vegtype_tables.py` for future runs:
+
+- the columns `territory` and `class_id` are swapped (`territory` = class, `class_id` = IBGE id);
+- the fire band was encoded as LULC class + 100 × number of fires (103 = forest class 3 burned once;
+  3, 5, 6, 49 = never burned). Decoded as `class %/% 100`; fire totals equal the forest reference area
+  for every vegetation type (checked).

@@ -50,6 +50,9 @@ CONFIG = {
     # one multi-band image, one band per year (band name contains the year)
     "edge": f"{PUB}/public/degradation_edge_area_col11_v1",
     "fire": f"{PUB}/public/degradation_fireFrequency_col11_v1",
+    # True if the fire band holds LULC class + 100 x number of fires (e.g. 103); check the
+    # histogram printed by inspect(): values >= 100 mean encoded
+    "fire_encoded": True,
     # one image per year, band 0 = patch size (ha)
     "patch": f"{PUB}/area/degradation_patch_size_col11_{{y}}_v1",
     # isolation 30 m maps (isolation_3step step 2); value 1..5 = distance class
@@ -103,7 +106,10 @@ def _classed(driver, y):
         img = ee.Image(CONFIG["patch"].format(y=y)).select(0)
         return _bin_upper(img, CONFIG["patch_ha"]).updateMask(f)
     if driver == "firecount":
-        return _band_for_year(CONFIG["fire"], y).toInt().selfMask().updateMask(f)
+        fire = _band_for_year(CONFIG["fire"], y).toInt()
+        if CONFIG["fire_encoded"]:   # LULC class + 100 x number of fires -> number of fires
+            fire = fire.divide(100).floor().toInt()
+        return fire.selfMask().updateMask(f)
     if driver == "isolation":   # codes 1..N -> lower bound in km (x1000 to keep integers)
         codes = list(range(1, len(CONFIG["isolation_km"]) + 1))
         km1000 = [int(k * 1000) for k in CONFIG["isolation_km"]]
@@ -123,7 +129,9 @@ def _veg():
 def _table(driver, y, terr, region):
     cls = _classed(driver, y).rename("class_id")
     area = ee.Image.pixelArea().divide(1e4).rename("area")
-    stats = area.addBands(cls).addBands(terr).reduceRegion(
+    # band order matters: the OUTER group keys band 1 (territory), the inner one band 2 (class).
+    # (exports of 3 Dec 2026 used area+cls+terr, so their two columns came out swapped)
+    stats = area.addBands(terr).addBands(cls).reduceRegion(
         reducer=ee.Reducer.sum().group(1, "class_id").group(1, "territory"),
         geometry=region, scale=CONFIG["scale"], maxPixels=1e13, tileScale=CONFIG["tile_scale"])
 
