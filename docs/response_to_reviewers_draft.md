@@ -257,14 +257,18 @@ addressing R2 8.2).
 > *R2 6.5 / 1.6: Define the ranking method …; rename the Red List.*
 
 The ranking is now called an "exposure ranking of forest types" and its method is explicit:
-reference year, scenario thresholds, equal weights, ordering by the mean proportion of exposed forest
-across the four drivers; the forest mask was intersected with the IBGE potential-vegetation map
-rasterized on the same grid. Sensitivity (Table S8b): the same three types (SSF, MOF, DSF) occupied
-the top three positions under every alternative tested (alternative reference year, removal of any
-single driver, rank-sum aggregation). Vegetation types that are not forest physiognomies in the IBGE
-map were excluded because they mix forest and non-forest; their values are provided in Table S8a.
-**[DECIDE D4]** These results are from Collection 9, because the Collection 11 module tables by IBGE
-vegetation type are not yet available; either request them or state this in the caption.
+reference year 2024, the literature-based scenario thresholds (edge ≤ 150 m, patches ≤ 50 ha,
+isolation ≥ 5 km, ≥ 1 fire since 1985), equal weights, and ordering by the mean proportion of exposed
+forest across the four drivers. The 30 m forest mask of each year (MapBiomas Collection 11, classes 3, 5,
+6 and 49) was intersected pixel by pixel with the IBGE *Regiões Fitoecológicas* map (2026 revision)
+rasterized on the same 30 m grid. Sensitivity (Table S8b): the same three types, Semideciduous Seasonal
+(SSF), Mixed Ombrophilous (MOF) and Deciduous Seasonal (DSF) forests, occupied the top three positions
+under every alternative tested: start of the series (1986) as reference year, removal of any single
+driver, and rank-sum instead of mean-proportion aggregation. Only the order within the top three
+changed (SSF first in 2024, MOF first in 1986 and without isolation or fire). Vegetation types that are not
+forest physiognomies in the IBGE map (savanna, steppe, campinarana, pioneer formations, ecological
+tension zones) were excluded because they mix forest and non-forest; their values are provided in
+Table S8a.
 
 ---
 
