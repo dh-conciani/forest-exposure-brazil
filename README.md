@@ -117,17 +117,19 @@ forest-exposure-brazil/
 
 | Output | Manuscript item | Script |
 |---|---|---|
-| `fig1_exposure_timeseries` | Figure 1 | 02 |
+| `fig1_exposure_stacked` | Figure 1 (final art) | `py/figs_original_style.py` |
 | `tableS3_trends_mannkendall_sen`, `tableS3b_trend_counts` | Table S3 (new) | 03 |
 | `tableS4_rates_scenario` | Table S4 (new) | 03 |
-| `fig3_pca_revised`, `tableS5a/b` | Figure 3, Table S5 | 04 |
+| `fig3_pca` (final art), `tableS5a/b` | Figure 3, Table S8 | `py/figs_original_style.py`, 04 |
 | `figS2_correlations_raw_vs_diff`, `tableS5c` | Figure S2 | 04 |
 | `figS3_rank_sensitivity`, `tableS6a–c` | Figure S3, Table S6 (new) | 05 |
 | `tableS7_denominator_decomposition` | Table S7 (new) | 06 |
-| `fig4_forest_type_exposure_ranking`, `tableS8a/b` | Box 1 / Figure 4, Table S8 | 07 |
+| `fig4_forest_type_exposure` (final art), `tableS8a/b` | Box 1 / Figure 4, Table S12 | `py/figs_original_style.py`, 07 |
 | `text_numbers_check` | internal QA of values quoted in the text (col9) | 08 |
 | `figS4_edge_age`, `tableS9_edge_age_150m` | Figure S4, Table S9 (col11) | 09 |
 | `comparison/tableS10_col9_vs_col11_scenario` | Table S10 | 10 |
+
+Final Figs. 1, 3 and 4 keep the art and pixel size of the submitted figures (`python3 scripts/py/figs_original_style.py .`); scripts 02/04/07 still write their exploratory versions under the same table outputs. Supplementary numbering: see `docs/numbering_map.md`.
 
 Figure 2 (maps) is produced from the GEE rasters in QGIS; see `gee/README.md`.
 

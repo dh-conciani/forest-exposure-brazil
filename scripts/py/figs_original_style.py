@@ -73,7 +73,7 @@ for r, (drv, tag, ltitle, rtitle, thr, inc, labs) in enumerate(specs):
     lg._legend_box.align = "left"
 fig.text(0.012, (T+B)/2, "% of forests exposed to degradation driver", rotation=90,
          fontsize=29, va="center")
-fig.savefig(f"{out}/fig1_exposure_stacked.png", dpi=100); plt.close(fig)
+fig.savefig(f"{out}/fig1_exposure_stacked.png", dpi=100); fig.savefig(f"{out}/fig1_exposure_stacked.pdf"); plt.close(fig)
 
 # ---------------- Fig. 3: single-panel standardized PCA, biomes only ----------------
 sc = {"Edge area": 150, "Small-sized patches": 50, "Habitat isolation": 5, "Fire frequency": 1}
@@ -118,7 +118,7 @@ hand = [plt.Line2D([], [], marker="o", color=c, lw=1.6, ms=11) for c in bcol.val
 ax.legend(hand, list(bcol), title="Biome", fontsize=17, title_fontsize=19, frameon=False,
           loc="center left", bbox_to_anchor=(1.01, 0.5))
 fig.text(0.99, 0.02, "Point opacity increases from 1986 (light) to 2024 (dark)", ha="right", fontsize=14, color="#555555")
-fig.tight_layout(); fig.savefig(f"{out}/fig3_pca.png", dpi=100); plt.close(fig)
+fig.tight_layout(); fig.savefig(f"{out}/fig3_pca.png", dpi=100); fig.savefig(f"{out}/fig3_pca.pdf"); plt.close(fig)
 
 # ---------------- Fig. 4: heatmap, original ggplot theme_minimal layout ----------------
 from matplotlib.colors import LinearSegmentedColormap
@@ -146,5 +146,5 @@ cax = fig.add_axes([0.86, 0.48, 0.03, 0.17])
 cb = fig.colorbar(im, cax=cax); cb.outline.set_visible(False); cb.ax.tick_params(labelsize=26, length=0)
 cb.set_ticks([0, 25, 50, 75, 100])
 cax.set_title("% exposed\n(2024)", fontsize=32, loc="left", pad=40)
-fig.savefig(f"{out}/fig4_forest_type_exposure.png", dpi=100); plt.close(fig)
+fig.savefig(f"{out}/fig4_forest_type_exposure.png", dpi=100); fig.savefig(f"{out}/fig4_forest_type_exposure.pdf"); plt.close(fig)
 print("ok", ve[:2])
