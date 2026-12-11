@@ -135,13 +135,13 @@ Fire frequency is the number of years a pixel burned between 1985 and year *t*, 
 that are forest in year *t*; it is therefore cumulative and cannot decrease except through forest
 loss. We now (i) state this explicitly, (ii) flag it in all trend tables, (iii) report PCA results
 with and without fire (Table S5), and (iv) add the annual forest area burned in each year as a
-non-cumulative series (new Table S13): a forest pixel counts as burned in year *t* when its fire
+non-cumulative series (new Supplementary Table S18): a forest pixel counts as burned in year *t* when its fire
 frequency increased from *t*−1 to *t*. On average 0.64 % of Brazil's forest (2.7 Mha) burned each year;
 the largest values were in 2024 (1.98 %, 7.9 Mha, the highest of the series), 2007, 2010 and 1998.
 Unlike cumulative frequency, the annual series has no monotonic trend in Brazil (Mann–Kendall
 τ = 0.17, p = 0.13), the Amazon (p = 0.30), the Atlantic Forest (p = 0.57) or the Pantanal (p = 0.86);
 it increased in the Caatinga (τ = 0.45, p < 0.001), tended to increase in the Cerrado (τ = 0.20,
-p = 0.08) and decreased in the Pampa (τ = −0.45, p < 0.001) (Table S13b). The increase of cumulative
+p = 0.08) and decreased in the Pampa (τ = −0.45, p < 0.001) (Table S18b). The increase of cumulative
 fire exposure therefore reflects the accumulation of extreme fire years rather than a steady rise
 of the area burned every year, and the text now says so. Forest was 35 % of all area burned in
 Brazil in 2024 (64 % in the Amazon).
