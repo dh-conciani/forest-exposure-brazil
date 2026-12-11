@@ -217,5 +217,6 @@ lg2 = fig.legend([Line2D([], [], color=RdPu[4], lw=2.2, marker="o", ms=5), Line2
                  [str(Y0), str(Y1)], title="Year", loc="upper left", bbox_to_anchor=(0.81, tops[2] - 0.005),
                  frameon=False, fontsize=16, title_fontsize=20)
 lg2._legend_box.align = "left"
-fig.savefig(f"{fig_dir}/figS6_fragments.png", dpi=100); plt.close(fig)
+fig.savefig(f"{fig_dir}/figS6_fragments.png", dpi=100)
+fig.savefig(f"{fig_dir}/figS6_fragments_300dpi.png", dpi=300); plt.close(fig)
 print("ok")
