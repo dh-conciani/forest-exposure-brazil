@@ -18,6 +18,13 @@ import time
 import ee
 
 APA = "Área de Proteção Ambiental"
+# The CNUC asset stores accents as U+FFFD ("�rea de Prote��o Ambiental"), so APAs are matched
+# by the ASCII suffix: "Ambiental" ends only the APA category in CNUC.
+APA_SUFFIX = "Ambiental"
+
+
+def _is_apa(field):
+    return ee.Filter.stringEndsWith(field, APA_SUFFIX)
 
 
 @dataclasses.dataclass
@@ -60,7 +67,7 @@ def _paint(fc, proj):
 def inputs(cfg: Config):
     cover = ee.Image(cfg.lulc_asset).select(f"classification_{cfg.year}")
     uc_all = ee.FeatureCollection(cfg.uc_asset)
-    uc = uc_all.filter(ee.Filter.neq(cfg.uc_category_field, APA))
+    uc = uc_all.filter(_is_apa(cfg.uc_category_field).Not())
     ti = ee.FeatureCollection(cfg.ti_asset)
     biomes = ee.FeatureCollection(cfg.biome_asset)
     return cover, uc_all, uc, ti, biomes
@@ -72,7 +79,7 @@ def check_inputs(cfg: Config) -> dict:
     info = ee.Dictionary({
         "lulc_band": cover.bandNames(),
         "n_uc_all": uc_all.size(),
-        "n_apa": uc_all.filter(ee.Filter.eq(cfg.uc_category_field, APA)).size(),
+        "n_apa": uc_all.filter(_is_apa(cfg.uc_category_field)).size(),
         "n_uc_without_apa": uc.size(),
         "n_ti": ti.size(),
         "n_biomes": biomes.size(),
