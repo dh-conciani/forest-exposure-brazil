@@ -134,8 +134,17 @@ with a distance transform at 100 m whose search window grows with the largest th
 Fire frequency is the number of years a pixel burned between 1985 and year *t*, restricted to pixels
 that are forest in year *t*; it is therefore cumulative and cannot decrease except through forest
 loss. We now (i) state this explicitly, (ii) flag it in all trend tables, (iii) report PCA results
-with and without fire (Table S5), and **[PENDING G2]** (iv) add the annual forest area burned in each
-year as a non-cumulative series, used for trend tests and correlations (new Table Sx).
+with and without fire (Table S5), and (iv) add the annual forest area burned in each year as a
+non-cumulative series (new Table S13): a forest pixel counts as burned in year *t* when its fire
+frequency increased from *t*−1 to *t*. On average 0.64 % of Brazil's forest (2.7 Mha) burned each year;
+the largest values were in 2024 (1.98 %, 7.9 Mha, the highest of the series), 2007, 2010 and 1998.
+Unlike cumulative frequency, the annual series has no monotonic trend in Brazil (Mann–Kendall
+τ = 0.17, p = 0.13), the Amazon (p = 0.30), the Atlantic Forest (p = 0.57) or the Pantanal (p = 0.86);
+it increased in the Caatinga (τ = 0.45, p < 0.001), tended to increase in the Cerrado (τ = 0.20,
+p = 0.08) and decreased in the Pampa (τ = −0.45, p < 0.001) (Table S13b). The increase of cumulative
+fire exposure therefore reflects the accumulation of extreme fire years rather than a steady rise
+of the area burned every year, and the text now says so. Forest was 35 % of all area burned in
+Brazil in 2024 (64 % in the Amazon).
 
 > *R2 3.5: Report ee.Image.pixelArea() processing parameters …*
 
@@ -181,15 +190,21 @@ increase in edge exposure in the Cerrado (46 %). In the Atlantic Forest the prop
 within 150 m of an edge increased only because forest area shrank: the absolute edge area decreased
 slightly (share from the denominator 128 %). In the Pampa, exposure increased despite a growing
 denominator. For habitat isolation (≥ 5 km), the shrinking denominator explains 26 % of the increase in
-Brazil, 18 % in the Cerrado and 43 % in the Atlantic Forest, but only 3 % in the Amazon. **[PENDING G1]** We complemented this with an
+Brazil, 18 % in the Cerrado and 43 % in the Atlantic Forest, but only 3 % in the Amazon. We complemented this with an
 analysis restricted to a stable-forest mask (forest in all years 1986–2024; 372.6 Mha, constant
 denominator; new Table S14). Within this fixed area, the share of forest within 150 m of an edge
 rose from 5.2 % to 10.5 % in Brazil (1986–2024) and increased in every biome (Atlantic Forest 54.4 → 57.6 %,
 Cerrado 19.6 → 37.4 %, Amazon 0.6 → 4.8 %), and the share in small patches (≤ 50 ha) rose from 0.9 % to
 1.6 %, also in every biome. Isolation (≥ 5 km) rose from 0.43 % to 0.67 %, except in the Atlantic
-Forest, where it stayed stable (6.9 % → 6.8 %), in line with the large denominator share found above.
-So the increase of fragmentation exposure is not an artefact of a shrinking forest area.
-**[PENDING G1 v2: fire columns of Table S14 and trend tests]**
+Forest, where it rose until 1999 (8.3 %) and then fell back (6.8 % in 2024), consistent with
+regeneration reconnecting fragments; the Atlantic Forest small-patch share followed the same
+pattern (12.5 % in 1999, 11.4 % in 2015, 12.2 % in 2024). The share of stable forest burned at least
+once rose from 0.3 % to 6.6 % in Brazil, with the largest values in the Pantanal (32.8 %) and the
+Cerrado (26.1 %). Mann–Kendall tests on this fixed area (Table S14b) show significant increases of
+edge, fire and small-patch exposure in every biome except small patches in the Atlantic Forest
+(τ = −0.25), and of isolation in the Amazon, Cerrado and Pantanal (decrease in the Atlantic Forest,
+no trend in the Caatinga and Pampa). So the increase of exposure is not an artefact of a shrinking
+forest area.
 
 > *R2 5.7: Correct the direction of isolation-threshold results and explicitly link each reported value to its threshold.*
 
