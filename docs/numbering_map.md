@@ -13,12 +13,12 @@ dá o número final usado no Supplementary Material revisado.
 | tables/tableS7_denominator_decomposition.csv | Table S11 |
 | tables/tableS8a/b (tipos de vegetação IBGE) | Table S12 / Fig. 4 |
 | tables/tableS14*_stable_forest*.csv | Table S14 |
-| tables/tableS15_small_patch_mmu.csv | Table S15 |
+| tables/tableS15_mmu_from_lsmetrics.csv (scripts/py/figS6_fragments.py; substitui tableS15_small_patch_mmu.csv, cujo filtro G4 não testava o MMU) | Table S15 |
 | tables/tableS6c_isolation_all_params.csv | Table S16 |
 | tables/tableS18_protected_forest_2024.csv | Table S18 |
 | tables/tableS19*_fire_annual*.csv | Table S19 |
 | tables/tableS6a/b (rank por limiar) | Fig. S4 / Fig. S7 |
-| Table S13 / Fig. S6 (fragmentos) | pendente (frente de fragmentos) |
+| tables/tableS13_fragments_size_class.csv (+ S13b resumo, S13c tendências); figures/figS6_fragments.png | Table S13 / Fig. S6 |
 | figures/fig1_exposure_stacked.png | Fig. 1 (arte original, RdPu, classes exclusivas) |
 | figures/fig3_pca.png | Fig. 3 (painel único, sem Brasil, PCA padronizada) |
 | figures/fig4_forest_type_exposure.png | Fig. 4 (arte original, RdPu 0–100) |
