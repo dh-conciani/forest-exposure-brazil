@@ -1,5 +1,5 @@
 # =============================================================================
-# 13_protected_forest.R  ->  Table S18 (new)   [Collection 11 only]
+# 14_protected_forest.R  ->  Table S18 (new)   [Collection 11 only]
 #
 # Addresses R2 8.8 (method, source and year of the share of protected forest).
 # Input: GEE export gee/col11/protected_forest (Col. 11, 2024), one row per biome,
