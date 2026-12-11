@@ -191,6 +191,17 @@ def g1_stable_forest(y):
     return _reduce(y, "G1", _driver_masks(y, stable_forest()))
 
 
+# G4 DIAGNOSIS (11 Dec 2026): the first export (data/raw/col11/revision/g4_*.csv, Table S15)
+# is NOT a valid MMU test. With MMU 0.5 and 1 ha the small-patch area is identical to MMU 0
+# and the forest denominator drops by the same amount for 0.5 and 1 ha (Atlantic Forest 2024:
+# -28.8 kha in both). So the module patch-size band has no values in (0, 1): patch sizes are
+# stored as whole hectares (patches < 0.5 ha -> 0, 0.5-1 ha -> 1). Consequences:
+#   * p.gte(0.5) and p.gte(1) keep exactly the same pixels (0.5-1 ha patches read as 1);
+#   * patches read as 0 were never counted as small (p.gt(0) is false) even with MMU 0,
+#     only removed from the denominator, so the baseline already ignores them.
+# A sub-hectare test needs true patch areas (e.g. LSMetrics fragment counts, or
+# connectedPixelCount on the 30 m native mask x pixelArea). Table S15 and the R2-2.3/R2-5.4
+# answers are being redone from the LSMetrics counts (lsmetrics/COL11_FOR_PAPER).
 def g4_small_patch_noise():
     out = []
     for y in CONFIG["g4_years"]:
