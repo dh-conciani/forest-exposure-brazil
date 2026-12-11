@@ -1,9 +1,9 @@
 # =============================================================================
-# 11_revision_runs.R  ->  Tables S13-S15 (new)   [Collection 11 only]
+# 11_revision_runs.R  ->  Tables S14, S15, S19 (new)   [Collection 11 only]
 #
 # Reads the extra GEE exports of gee/col11/revision_runs/revision_runs.py
 # (data/raw/col11/revision/*.csv, LONG: year, biome, run, driver, class_id, area_ha).
-#   G2 annual burned forest     (R2 3.4, 6.2, 8.6)  -> tableS13_fire_annual (+ trends)
+#   G2 annual burned forest     (R2 3.4, 6.2, 8.6)  -> tableS19_fire_annual (+ trends)
 #   G1 stable-forest exposure   (R2 5.5, 7.1)       -> tableS14_stable_forest (+ trends)
 #   G4 small-patch noise        (R2 2.3, 5.4)       -> tableS15_small_patch_mmu
 # Each block runs only if its CSVs exist, so the pipeline never breaks before the
@@ -53,8 +53,8 @@ if (CFG$collection != "col11" || length(files) == 0) {
       with_brazil(year) |>
       mutate(pct_forest_burned = 100 * burned_forest_ha / forest_ha,
              forest_share_of_burned = 100 * burned_forest_ha / burned_total_ha)
-    write_tab(g2, "tableS13_fire_annual")
-    write_tab(trends(g2, c("pct_forest_burned", "burned_forest_ha")), "tableS13b_fire_annual_trends")
+    write_tab(g2, "tableS19_fire_annual")
+    write_tab(trends(g2, c("pct_forest_burned", "burned_forest_ha")), "tableS19b_fire_annual_trends")
   }
 
   # ---- G1: exposure inside forest that is forest in every year ------------------

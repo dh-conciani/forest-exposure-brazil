@@ -22,7 +22,7 @@ T20,R2,8.3,Atlantic Forest isolation 4.9-15% vs Fig. 1c ~25%,Check,"Recomputed 4
 T21,R2,8.4,Quantify Atlantic Forest 'relatively stable',Reanalysis,Sen slopes small (edge 0.08 p.p./yr) and Atlantic Forest edge >=600 m no trend; decomposition shows forest loss drives % change,"03, 06","Table S3, S7",DONE - update text
 T22,R2,8.5,Evidence for lower exposure in Amazon core forests,Text/figure,Use Fig. 2 + Amazon values (edge <=150 m 6.5% in 2022),02,Fig. 2,PENDING - text
 T23,R2,8.6 / 1.7,37 vs 40 years; burned area and % for every biome,Table,Table with forest area burned >=1 time and % per biome (2022) from exposure table; text uses '37 years (1986-2022)',08; G2,Table S3 / new table,PARTIAL
-T24,R2,8.8,"37% of forests protected: method, source, year",GEE,Run G6,G6,Text,PENDING
+T24,R2,8.8,"37% of forests protected: method, source, year",GEE,Run G6 (UC without APA U TI; 49.2%),14_protected_forest.R; G6,tableS18_protected_forest_2024.csv,DONE - update Discussion
 T25,R2,10.1,"Graphical abstract redesign: 2022 combined-exposure map, trends, thresholds",Figure,Use outputs of 02/03 + combined-exposure raster (GEE) ; remove core/fire causal arrows,"02, 03; GEE map",Graphical abstract,PENDING (design)
 T26,R1,GA / L127,Graphical abstract generic; results-per-biome figure,Figure,Same as T25,02,Graphical abstract,PENDING (design)
 T27,R2,7.1,"Biome-specific treatment (Pantanal water, Pampa natural patches, Cerrado gallery forests, Caatinga savanna exclusion)",Text + optional sensitivity,Document rules already coded (native matrix does not fragment; Pantanal water in mask); optional rerun including Caatinga savanna (scope decision),gee/README.md,Methods,DOC DONE / SCOPE DECISION
