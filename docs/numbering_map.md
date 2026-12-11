@@ -26,7 +26,7 @@ dá o número final usado no Supplementary Material revisado.
 | figures/figS4_edge_age.png | Fig. S3 |
 | figures/figS3_rank_sensitivity.png | Fig. S4 |
 | figures/figS2_correlations_raw_vs_diff.png | Fig. S5 |
-| figures/figS1_flowchart_draft.png | Fig. S1 (rascunho; redesenho pendente) |
+| figures/figS1_flowchart.png | Fig. S1 (fluxograma, `scripts/py/figS1_flowchart.py`, 300 dpi) |
 
 Figuras 1, 3 e 4 no estilo original: `python3 scripts/py/figs_original_style.py .`
-(Fig. 2, mapas, exige exportação de rasters do GEE: pendente.)
+Fig. 2 (mapas): rasters de `gee/col11/fig2_maps/fig2_maps.py`; montagem pendente da exportação.
