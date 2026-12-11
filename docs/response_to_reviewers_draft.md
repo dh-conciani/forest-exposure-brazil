@@ -151,9 +151,13 @@ and this is stated in every figure and table.
 
 > *R2 2.3: Report forest-class accuracy by biome … sensitivity tests excluding very small patches.*
 
-**[PENDING G4, G5]** We now report user's and producer's accuracy of the forest classes per biome
+**[PENDING G5]** We now report user's and producer's accuracy of the forest classes per biome
 for Collection 11 (Table S2) and a sensitivity test excluding patches < 0.5 ha and < 1 ha
-(`<result>`).
+(new Table S15). Removing these patches leaves the share of forest in small patches (≤ 50 ha)
+practically unchanged in every biome and year tested (1986, 2010, 2024; largest change 0.02
+percentage points, Atlantic Forest 2024: 16.71 % with all patches, 16.73 % with a 1 ha minimum
+mapping unit; Brazil 2024: 2.53 % in all cases), so the small-patch signal is not driven by
+isolated pixels or sub-hectare fragments.
 
 > *R2 5.4: Harmonize inconsistent patch-size limits (50, 75 and 100 ha) …*
 
@@ -178,7 +182,14 @@ within 150 m of an edge increased only because forest area shrank: the absolute 
 slightly (share from the denominator 128 %). In the Pampa, exposure increased despite a growing
 denominator. For habitat isolation (≥ 5 km), the shrinking denominator explains 26 % of the increase in
 Brazil, 18 % in the Cerrado and 43 % in the Atlantic Forest, but only 3 % in the Amazon. **[PENDING G1]** We complemented this with an
-analysis restricted to a stable-forest mask (forest in all years 1986–2024): `<result>`.
+analysis restricted to a stable-forest mask (forest in all years 1986–2024; 372.6 Mha, constant
+denominator; new Table S14). Within this fixed area, the share of forest within 150 m of an edge
+rose from 5.2 % to 10.5 % in Brazil (1986–2024) and increased in every biome (Atlantic Forest 54.4 → 57.6 %,
+Cerrado 19.6 → 37.4 %, Amazon 0.6 → 4.8 %), and the share in small patches (≤ 50 ha) rose from 0.9 % to
+1.6 %, also in every biome. Isolation (≥ 5 km) rose from 0.43 % to 0.67 %, except in the Atlantic
+Forest, where it stayed stable (6.9 % → 6.8 %), in line with the large denominator share found above.
+So the increase of fragmentation exposure is not an artefact of a shrinking forest area.
+**[PENDING G1 v2: fire columns of Table S14 and trend tests]**
 
 > *R2 5.7: Correct the direction of isolation-threshold results and explicitly link each reported value to its threshold.*
 
