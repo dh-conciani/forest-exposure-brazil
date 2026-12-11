@@ -40,7 +40,11 @@ PROJECT = "your-gee-cloud-project"
 INSPECT_ONLY = True
 # Inspected 3 Dec 2026: edge/fire have bands *_1985..*_2025, edge in metres (30, 60, ...),
 # fire = frequency*100 + LULC class, patch band size_<y>, isolation band s1000_t100 present.
-RUNS = ["G2", "G1", "G4"]
+# The first export (3 Dec 2026) ran before the fire-decoding fix: G1 fire classes and G2
+# were computed on the raw band (frequency*100 + class). G4 is unaffected. Re-run G2 and
+# G1 only; the "_v2" suffix keeps the new task names distinct from the completed ones.
+RUNS = ["G2", "G1"]
+TAG = "_v2"
 YEARS = list(range(1986, 2025))         # G1 and G2
 
 PUB = "projects/mapbiomas-brazil/assets/DEGRADATION/COLLECTION-11"
@@ -230,9 +234,9 @@ def plan(runs=None):
     runs = runs or RUNS
     jobs = []
     if "G2" in runs:
-        jobs += [(f"g2_annual_burned_col11_{y}", (lambda y=y: g2_annual_burned(y))) for y in YEARS]
+        jobs += [(f"g2_annual_burned_col11_{y}{TAG}", (lambda y=y: g2_annual_burned(y))) for y in YEARS]
     if "G1" in runs:
-        jobs += [(f"g1_stable_forest_col11_{y}", (lambda y=y: g1_stable_forest(y))) for y in YEARS]
+        jobs += [(f"g1_stable_forest_col11_{y}{TAG}", (lambda y=y: g1_stable_forest(y))) for y in YEARS]
     if "G4" in runs:
         jobs.append(("g4_small_patch_noise_col11", g4_small_patch_noise))
     return jobs
@@ -265,6 +269,10 @@ def main():
     ee.Initialize(project=PROJECT)
     if INSPECT_ONLY:
         inspect()
+        # fire must be decoded: expect small integers (0, 1, 2, ...), not 3, 103, 203
+        print("decoded fire check:", fire(YEARS[-1]).reduceRegion(
+            ee.Reducer.frequencyHistogram(), ee.Geometry.Rectangle([-48.5, -23.5, -47.5, -22.5]),
+            300).getInfo())
     else:
         run()
 

@@ -32,7 +32,11 @@ IB <- if (CFG$collection == "col9") {
 } else {
   list(dir = path_raw("ibge_vegetation", "col11"), suffix = "_ibge2026_c11",
        lookup = path_raw("ibge_vegetation", "col11", "ibge2026_vegetation_lookup.csv"),
-       year_ref = 2024, year_sens = 1986, iso_mult = 1000)   # isolation class_id = km x 1000
+       year_ref = 2024, year_sens = 1986, iso_mult = 1000,   # isolation class_id = km x 1000
+       # exports of 3 Dec 2026: the nested group reducer wrote the columns swapped
+       # (territory = class, class_id = IBGE id) and the fire band was encoded as
+       # LULC class + 100 x number of fires (e.g. 103 = forest, 1 fire; 3 = forest, 0 fires)
+       swap = TRUE, fire_encoded = TRUE)
 }
 # Col. 9: one file per driver (area_<driver>_ibge_c9.csv). Col. 11: one file per
 # driver x year (area_<driver>_ibge2026_c11_<year>.csv); all files of a driver are bound.
@@ -53,8 +57,16 @@ forest_types <- c(
   "Floresta Ombrófila Aberta"        = "OOF - Open Ombrophilous Forest",
   "Floresta Estacional Sempre-Verde" = "ESF - Evergreen Seasonal Forest")
 
-rd <- function(x) purrr::map_dfr(ib_files(x), \(f) read_csv(f, show_col_types = FALSE) |>
-  select(territory, year, class_id, area))
+rd <- function(x) {
+  d <- purrr::map_dfr(ib_files(x), \(f) read_csv(f, show_col_types = FALSE))
+  d <- if (isTRUE(IB$swap)) select(d, territory = class_id, year, class_id = territory, area)
+       else select(d, territory, year, class_id, area)
+  if (x == "firecount" && isTRUE(IB$fire_encoded))
+    d <- d |> mutate(class_id = class_id %/% 100) |>
+      group_by(territory, year, class_id) |> summarise(area = sum(area), .groups = "drop") |>
+      filter(class_id > 0)
+  d
+}
 ref <- rd("reference") |> select(territory, year, forest_ha = area)
 
 sc <- CFG$scenario

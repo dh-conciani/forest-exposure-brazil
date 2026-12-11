@@ -1,5 +1,5 @@
 # =============================================================================
-# 11_graphical_abstract.R  ->  Graphical abstract (revised)
+# 13_graphical_abstract.R  ->  Graphical abstract (revised)
 #
 # Results-oriented graphical abstract requested in review:
 #   R1-05  "too generic, does not refer to Brazil ... something more focused on
@@ -77,7 +77,7 @@ trend_file <- path_tab("tableS3_trends_mannkendall_sen.csv")
 n_inc <- n_tot <- NA
 if (file.exists(trend_file)) {
   tr <- read_csv(trend_file, show_col_types = FALSE) |> filter(biome != "Brazil")
-  n_inc <- sum(tr$trend == "increase", na.rm = TRUE); n_tot <- nrow(tr)
+  n_inc <- sum(tr$trend == "increase", na.rm = TRUE); n_tot <- sum(tr$trend != "insufficient data", na.rm = TRUE)  # testable series only (Pantanal isolation >= 10 km is 0 in every year)
 }
 
 # ---- (1) Indicator icons -----------------------------------------------------
@@ -295,4 +295,4 @@ ga <- (p_ind | p_mid | p_grid) +
                                 plot.background = element_rect(fill = "white", colour = NA)))
 
 save_fig(ga, "graphical_abstract", width = 16, height = 7.2, dpi = 400)
-message("11_graphical_abstract: done (isolation ", if (has_isol) "included" else "pending", ").")
+message("13_graphical_abstract: done (isolation ", if (has_isol) "included" else "pending", ").")
