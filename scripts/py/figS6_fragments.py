@@ -50,6 +50,19 @@ full = full[["biome", "year", "size_class", "size_order", "n_fragments", "n_frag
 full["biome"] = pd.Categorical(full.biome, BIOMES)
 full.sort_values(["biome", "year", "size_order"]).to_csv(f"{tab}/tableS13_fragments_size_class.csv", index=False)
 
+# ---- Table S15 (minimum-mapping-unit sensitivity, replaces the GEE G4 run) ----
+# % of forest in fragments <50 ha with all fragments, without <0.5 ha and without <1 ha
+# (excluded fragments also leave the denominator). The GEE patch-size product has no
+# fragments <0.5 ha, so the exposure values match the "without <0.5 ha" column.
+s15 = []
+for (b, y), x in d[d.year.isin([1986, 2010, 2024])].groupby(["biome", "year"]):
+    x = x.groupby("size_order").forest_area_ha.sum()
+    F, s50, a, c = x.sum(), x.loc[1:5].sum(), x.loc[1], x.loc[1:2].sum()
+    s15.append([b, y, 100 * s50 / F, 100 * (s50 - a) / (F - a), 100 * (s50 - c) / (F - c)])
+s15 = pd.DataFrame(s15, columns=["biome", "year", "all_pct", "no_lt0.5_pct", "no_lt1_pct"]).round(2)
+s15["biome"] = pd.Categorical(s15.biome, BIOMES)
+s15.sort_values(["biome", "year"]).to_csv(f"{tab}/tableS15_mmu_from_lsmetrics.csv", index=False)
+
 # ---- annual series ----
 def agg(g):
     nf, F = g.n_fragments_forest.sum(), g.forest_area_ha.sum()
