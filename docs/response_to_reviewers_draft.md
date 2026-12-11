@@ -318,7 +318,7 @@ Environmental Protection Areas – APAs, IUCN category V, which allow private la
 and Indigenous Lands (FUNAI, 2026 edition, all phases). Both layers are the ones distributed by the
 MapBiomas platform. Polygons were rasterised on the 30 m Collection 11 grid and each pixel was counted
 once, so the 9.8 Mha of forest where Conservation Units and Indigenous Lands overlap is not double
-counted (Google Earth Engine script `gee/col11/protected_forest/`; Table S11).
+counted (Google Earth Engine script `gee/col11/protected_forest/`; Table S18).
 
 In 2024, 196.8 Mha of Brazil's 400.1 Mha of forest (49.2 %) were under formal protection: 24.8 % in
 Conservation Units and 26.9 % in Indigenous Lands (2.5 % in both). The share is highly uneven among
