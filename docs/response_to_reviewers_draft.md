@@ -328,7 +328,7 @@ national figure to 53.2 %. The 37 % in the submitted version referred to an earl
 computation and has been replaced. The Discussion now reads: "about half (49 %) of Brazil's forests are
 under formal protection in Conservation Units (excluding Environmental Protection Areas) or Indigenous
 Lands, but 96 % of this protected forest lies in the Amazon; elsewhere protection covers only 0.7–21 %
-of the forest" (Table S11).
+of the forest" (Table S18).
 
 ---
 

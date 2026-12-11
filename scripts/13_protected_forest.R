@@ -1,5 +1,5 @@
 # =============================================================================
-# 13_protected_forest.R  ->  Table S11 (new)   [Collection 11 only]
+# 13_protected_forest.R  ->  Table S18 (new)   [Collection 11 only]
 #
 # Addresses R2 8.8 (method, source and year of the share of protected forest).
 # Input: GEE export gee/col11/protected_forest (Col. 11, 2024), one row per biome,
@@ -32,5 +32,5 @@ if (CFG$collection != "col11") {
     dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 2)),
                   biome = factor(biome, levels = c("Brazil", CFG$biome_order))) |>
     dplyr::arrange(biome)
-  write_tab(s11, "tableS11_protected_forest_2024")
+  write_tab(s11, "tableS18_protected_forest_2024")
 }
