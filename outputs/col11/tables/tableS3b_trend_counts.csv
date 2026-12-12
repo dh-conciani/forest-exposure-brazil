@@ -1,4 +1,5 @@
-driver,decrease,increase,no significant trend
-Edge area,1,46,1
-Fire frequency,0,60,0
-Small-sized patches,0,30,0
+driver,decrease,increase,no significant trend,insufficient data
+Edge area,1,46,1,0
+Fire frequency,0,60,0,0
+Habitat isolation,2,21,6,1
+Small-sized patches,0,30,0,0

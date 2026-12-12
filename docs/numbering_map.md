@@ -1,0 +1,32 @@
+# Mapa de numeração: arquivos do repositório → Supplementary / Manuscript (C24)
+
+Os nomes de arquivo em `outputs/col11/` mantêm a numeração antiga (rodadas anteriores). Esta tabela
+dá o número final usado no Supplementary Material revisado.
+
+| Arquivo (outputs/col11/) | Número final |
+|---|---|
+| tables/tableS9_edge_age_150m.csv | Table S3 |
+| tables/tableS3_trends_mannkendall_sen.csv (+ S3b contagens) | Table S6 |
+| tables/tableS5a/b_pca_variance/loadings.csv | Table S8 |
+| tables/tableS5c_correlations_raw_vs_diff.csv | Table S9 |
+| tables/tableS4_rates_scenario.csv | Table S10 |
+| tables/tableS7_denominator_decomposition.csv | Table S11 |
+| tables/tableS8a/b (tipos de vegetação IBGE) | Table S12 / Fig. 4 |
+| tables/tableS14*_stable_forest*.csv | Table S14 |
+| tables/tableS15_mmu_from_lsmetrics.csv (scripts/py/figS6_fragments.py; substitui tableS15_small_patch_mmu.csv, cujo filtro G4 não testava o MMU) | Table S15 |
+| tables/tableS6c_isolation_all_params.csv | Table S16 |
+| tables/tableS18_protected_forest_2024.csv | Table S18 |
+| tables/tableS19*_fire_annual*.csv | Table S19 |
+| tables/tableS6a/b (rank por limiar) | Fig. S4 / Fig. S7 |
+| tables/tableS13_fragments_size_class.csv (+ S13b resumo, S13c tendências); figures/figS6_fragments.png | Table S13 / Fig. S6 |
+| figures/fig1_exposure_stacked.png | Fig. 1 (arte original, RdPu, classes exclusivas) |
+| figures/fig3_pca.png | Fig. 3 (painel único, sem Brasil, PCA padronizada) |
+| figures/fig4_forest_type_exposure.png | Fig. 4 (arte original, RdPu 0–100) |
+| figures/figS2_forest_1986_2024.png | Fig. S2 |
+| figures/figS4_edge_age.png | Fig. S3 |
+| figures/figS3_rank_sensitivity.png | Fig. S4 |
+| figures/figS2_correlations_raw_vs_diff.png | Fig. S5 |
+| figures/figS1_flowchart.png | Fig. S1 (fluxograma, `scripts/py/figS1_flowchart.py`, 300 dpi) |
+
+Figuras 1, 3 e 4 no estilo original: `python3 scripts/py/figs_original_style.py .`
+Fig. 2 (mapas): rasters de `gee/col11/fig2_maps/fig2_maps.py`; montagem pendente da exportação.
