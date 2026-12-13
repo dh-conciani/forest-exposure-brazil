@@ -79,3 +79,11 @@ Cite:
 > Campos, V. E. W., … Ribeiro, M. C. (2018). Landscape Metrics (LSMetrics): a spatially
 > explicit tool for calculating connectivity and other ecologically-scaled landscape
 > metrics. In preparation. https://github.com/LEEClab/LS_METRICS
+
+## Step 4: forest-only vs mixed fragments
+
+`python3 04_forest_purity.py` (after `source config.sh`) re-reads `results/raw/crosstab_<year>.csv.gz`.
+It does not rerun GRASS. It writes `results/fragments_forest_purity.csv`, which classifies each
+native fragment that contains forest by its forest share inside the territory: forest only (100%),
+75–<100%, 50–<75%, 25–<50% or <25%. Counts and forest area are given by year, territory and
+size class, on the same `inside_territory` basis as the main table.
