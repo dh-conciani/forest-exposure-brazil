@@ -39,9 +39,9 @@ specs = [
  ("Fire frequency", "fire", "d)", "Number of fires\n(1985–2024)", [1, 2, 3, 4], False,
   ["1", "2", "3", "4+"], 40),
 ]
-fig = plt.figure(figsize=(18, 20.48), dpi=100)
-L, R, T, B = 0.07, 0.77, 0.935, 0.035
-B2 = B + 0.095                                # top of the annual-burned strip
+fig = plt.figure(figsize=(18, 22.26), dpi=100)   # 190 x 235 mm (PECON full page)
+L, R, T, B = 0.07, 0.77, 0.94, 0.008
+B2 = B + 0.100                                # top of the annual-burned strip
 STRIP = 0.032                                # space for the driver title above each row
 GAP = 0.012                                   # extra space after the Brazil column
 ncol, nrow = 7, 4; cw = (R - L - GAP) / ncol; rh = (T - B2) / nrow
