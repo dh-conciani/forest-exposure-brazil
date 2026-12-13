@@ -1,10 +1,10 @@
-"""Fig. 5 (proposed main figure): native-vegetation fragments containing forest, 1986-2024 (Table S13),
+"""Fig. 1 (opens the Results; was Fig. 5): native-vegetation fragments containing forest, 1986-2024 (Table S13),
 fragments >= 0.5 ha only (MapBiomas minimum mapping area; same rule as the exposure metrics).
 Small multiples in the layout of Fig. 1 (Brazil first, grey; one column per biome), each panel on its
 own y scale starting at 0, so trends are comparable in shape without one biome flattening the others:
 a) number of fragments (thousands), b) mean forest area per fragment (ha); 1986-2024 % change labelled.
 Print size for Elsevier/PECON: 190 x 100 mm (double column), 7-8.5 pt Arial-metric font, 300 dpi.
-Usage: python3 scripts/py/fig5_fragments.py <repo_root> [outdir] [--all]   (--all keeps fragments <0.5 ha)"""
+Usage: python3 scripts/py/fig1_fragments.py <repo_root> [outdir] [--all]   (--all keeps fragments <0.5 ha)"""
 import os, sys, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -61,5 +61,5 @@ for c in range(1, 7):
     fig.add_artist(plt.Line2D([xd, xd], [B - 0.005, T + 0.08], color="#dddddd", lw=0.5, zorder=-9))
 sfx = "_all" if ALL else ""
 os.makedirs(out, exist_ok=True)
-fig.savefig(f"{out}/fig5_fragments{sfx}.png", dpi=300); fig.savefig(f"{out}/fig5_fragments{sfx}.pdf")
+fig.savefig(f"{out}/fig1_fragments{sfx}.png", dpi=300); fig.savefig(f"{out}/fig1_fragments{sfx}.pdf")
 print("ok")
