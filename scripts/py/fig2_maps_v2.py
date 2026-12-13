@@ -131,7 +131,9 @@ for drv, (tag, title, ltitle, labs, sev_first) in P.items():
                     frameon=False, fontsize=18, title_fontsize=19, handlelength=1.5, handleheight=1.1,
                     labelspacing=0.25)
     lg._legend_box.align = "left"
-fig.text(0.5, 0.004, "National maps: 2 km cells coloured by the most frequent class; opacity increases with the share of the cell's forest exposed.",
+fig.text(0.5, 0.004, ("National maps (2 km cells): colour = most frequent exposure class, opacity = share of the cell's forest exposed; "
+                      "green underneath = forest cover in the cell, opacity = % forest.") if HAS_FOREST else
+         "National maps: 2 km cells coloured by the most frequent class; opacity increases with the share of the cell's forest exposed.",
          ha="center", fontsize=15, color="#555555")
 os.makedirs(out, exist_ok=True)
 fig.savefig(f"{out}/fig2_maps_v2.png", dpi=100)
