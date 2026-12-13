@@ -1,6 +1,6 @@
 """Fig. 2 (revised): forest exposure to the four drivers in 2024 (MapBiomas Col. 11).
 Same layout as the submitted figure (four national maps with a 30 m inset each, biome key
-map), with the sequential RdPu scale used in Figs. 1 and 4 (darker = more severe) and the
+map), with each driver's own sequential palette, as in Figs. 1 and 4 (darker = more severe) and the
 Col. 11 thresholds. Inputs: GeoTIFFs from gee/col11/fig2_maps/fig2_maps.py in <indir>.
 Usage: python3 scripts/py/fig2_maps.py <repo_root> <indir>"""
 import os, sys, numpy as np, rasterio, matplotlib
@@ -10,11 +10,9 @@ from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.patches import ConnectionPatch, Rectangle
 root, indir = sys.argv[1], sys.argv[2]; out = f"{root}/outputs/col11/figures"
 plt.rcParams.update({"font.family": "Liberation Sans"})
-RdPu = ["#fde0dd", "#fcc5c0", "#fa9fb5", "#f768a1", "#dd3497", "#ae017e", "#7a0177", "#49006a"]
-
-def ramp(n):                       # n colours, light -> dark
-    idx = np.linspace(1, len(RdPu) - 1, n).round().astype(int)
-    return [RdPu[i] for i in idx]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from palettes import palette
+UNEXPOSED = "#e3ebdd"   # forest not exposed (inset), pale neutral green
 
 P = {  # driver: panel, title, class labels (code 1..n), severity order (True = code 1 most severe)
  "edge": ("a)", "Edge area", ["≤30", "31–60", "61–90", "91–120", "121–150", "151–300", "301–600", "601–1,000"], True, "m"),
@@ -25,7 +23,7 @@ P = {  # driver: panel, title, class labels (code 1..n), severity order (True = 
 
 def colours(drv):
     labs, sev_first = P[drv][2], P[drv][3]
-    c = ramp(len(labs))
+    c = palette(drv, len(labs))      # least -> most severe
     return c[::-1] if sev_first else c   # list indexed by code-1
 
 def read(path):
@@ -87,7 +85,7 @@ for drv, (tag, title, labs, sev_first, unit) in P.items():
     if os.path.exists(ins):
         ia, ib = read(ins); c = ia[0].astype(float)
         nonforest = c == 255; c[nonforest] = 0
-        cmap = ListedColormap(["#eeeeee"] + cols); norm = BoundaryNorm(np.arange(-0.5, len(cols) + 1.5), cmap.N)
+        cmap = ListedColormap([UNEXPOSED] + cols); norm = BoundaryNorm(np.arange(-0.5, len(cols) + 1.5), cmap.N)
         rgba = cmap(norm(c)); rgba[nonforest] = (1, 1, 1, 1)
         iext = [ib.left, ib.right, ib.bottom, ib.top]
         iax.imshow(rgba, extent=iext, interpolation="nearest")
