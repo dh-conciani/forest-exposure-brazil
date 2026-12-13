@@ -16,8 +16,8 @@ UNEXPOSED = "#e3ebdd"   # forest not exposed (inset), pale neutral green
 
 P = {  # driver: panel, title, class labels (code 1..n), severity order (True = code 1 most severe)
  "edge": ("a)", "Edge area", ["≤30", "31–60", "61–90", "91–120", "121–150", "151–300", "301–600", "601–1,000"], True, "m"),
- "patch": ("b)", "Small-sized\npatches", ["≤5", "5–10", "10–25", "25–50", "50–100"], True, "ha"),
- "isolation": ("c)", "Habitat\nisolation", ["0.5–1", "1–2", "2–5", "5–10", "≥10"], False, "km"),
+ "patch": ("b)", "Small-sized\npatches", ["≤5", "6–10", "11–25", "26–50", "51–100"], True, "ha"),
+ "isolation": ("c)", "Habitat\nisolation", ["0.5–<1", "1–<2", "2–<5", "5–<10", "≥10"], False, "km"),
  "fire": ("d)", "Fire\nfrequency", ["1", "2", "3", "4+"], False, "fires"),
 }
 
