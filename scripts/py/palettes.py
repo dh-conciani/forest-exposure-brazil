@@ -32,3 +32,9 @@ def cmap(driver):
     """continuous 0-100 % map for Fig. 4 (starts near white)."""
     start = {"edge": "#fdf3f3", "patch": "#f7f7f7", "isolation": "#f6f5fa", "fire": "#fffbe6"}[driver]
     return LinearSegmentedColormap.from_list(driver, [start] + palette(driver, 5 if driver != "fire" else 4))
+
+# Biome colours (Okabe-Ito, colour-blind safe), shared by Figs. 3 and 5; Brazil drawn in black.
+BIOME_COLORS = {"Amazon": "#009E73", "Caatinga": "#E69F00", "Cerrado": "#0072B2",
+                "Atlantic Forest": "#56B4E9", "Pampa": "#D55E00", "Pantanal": "#CC79A7", "Brazil": "#111111"}
+# Elsevier (PECON) print widths in mm: single 90, 1.5-column 140, double 190
+MM = 1 / 25.4

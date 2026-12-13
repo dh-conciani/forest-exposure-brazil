@@ -2,6 +2,9 @@
 Stacked, mutually exclusive classes; one sequential palette per driver (palettes.py), darker = more severe.
 Layout: driver titles above each row, Brazil first (grey), continuous biome columns, y scale 0-100% for
 edge area and 0-40% for the other drivers, print-size fonts (>= ~8 pt at 180 mm width).
+Dashed line: literature-based reference threshold (edge <=150 m, patches <=50 ha, isolation >=5 km, >=1 fire),
+the scenario used in the Abstract, Highlights and Fig. 4. Bottom strip: % of forest burned each year
+(Table S19), showing that cumulative fire exposure grows through extreme years, not a steady rise.
 Usage: python3 scripts/py/fig1_exposure_stacked.py <repo_root> [outdir]"""
 import os, sys, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
@@ -24,6 +27,8 @@ def excl(sub, thr, increasing):
     return e.clip(lower=0)
 
 # driver, key, tag, legend title, thresholds, increasing, labels (same wording as Fig. 2), y max
+REF = {"Edge area": 150, "Small-sized patches": 50, "Habitat isolation": 5, "Fire frequency": 1}
+REFLAB = {"Edge area": "≤150 m", "Small-sized patches": "≤50 ha", "Habitat isolation": "≥5 km", "Fire frequency": "≥1 fire"}
 specs = [
  ("Edge area", "edge", "a)", "Distance to\nedge (m)", [30, 60, 90, 120, 150, 300, 600, 1000], True,
   ["≤30", "31–60", "61–90", "91–120", "121–150", "151–300", "301–600", "601–1,000"], 100),
@@ -36,9 +41,10 @@ specs = [
 ]
 fig = plt.figure(figsize=(18, 20.48), dpi=100)
 L, R, T, B = 0.07, 0.77, 0.935, 0.035
+B2 = B + 0.095                                # top of the annual-burned strip
 STRIP = 0.032                                # space for the driver title above each row
 GAP = 0.012                                   # extra space after the Brazil column
-ncol, nrow = 7, 4; cw = (R - L - GAP) / ncol; rh = (T - B) / nrow
+ncol, nrow = 7, 4; cw = (R - L - GAP) / ncol; rh = (T - B2) / nrow
 YB, YT = B + 0.012, T + 0.055
 fig.add_artist(Rectangle((L + 0.001, T + 0.005), cw - 0.002, YT - T - 0.005, facecolor="#f2f2f2",
                          edgecolor="none", zorder=-10, transform=fig.transFigure))   # Brazil title cell
@@ -51,7 +57,7 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
     pal = palette(key, len(thr)); colors = [pal[s] for s in sev]
     for c, bm in enumerate(BIOMES):
         x0 = L + c * cw + (GAP if c > 0 else 0)
-        ax = fig.add_axes([x0 + 0.004, T - (r + 1) * rh + (0.028 if r == 3 else 0.012), cw - 0.008, rh - STRIP - (0.028 if r == 3 else 0.012)])
+        ax = fig.add_axes([x0 + 0.004, T - (r + 1) * rh + 0.012, cw - 0.008, rh - STRIP - 0.012])
         if c == 0: ax.set_facecolor("#f2f2f2")   # Brazil: grey only inside the panels
         else: ax.patch.set_alpha(0)
         sub = d[(d.driver == drv) & (d.biome == bm)]
@@ -63,11 +69,13 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
         order = np.argsort(sev)[::-1]
         ax.stackplot(e.index, *[e.iloc[:, i].values for i in order],
                      colors=[colors[i] for i in order], linewidth=0)
+        ref = sub[sub.threshold == REF[drv]].sort_values("year")
+        ax.plot(ref.year, ref.pct_exposed, color="#111111", lw=1.8, ls=(0, (4, 2.5)), zorder=5)
         top = e.sum(axis=1).max()
         assert top <= ymax + 0.5, (drv, bm, top)
         ax.set_ylim(0, ymax); ax.set_xlim(1986, 2024)
         ax.set_xticks([1986, 2005, 2024]); ax.set_xticks([1986, 2024]); ax.set_xticks([2005], minor=True)
-        ax.tick_params(axis="x", which="both", labelsize=20, length=0, pad=6, labelbottom=(r == 3))
+        ax.tick_params(axis="x", which="both", labelsize=20, length=0, pad=6, labelbottom=False)
         for lab, ha in zip(ax.get_xticklabels(), ["left", "right"]): lab.set_ha(ha)
         step = 25 if ymax == 100 else 10
         ax.set_yticks(np.arange(0, ymax + 1, step))
@@ -91,12 +99,34 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
              bbox=dict(facecolor="white", edgecolor="none", pad=4))
     hand = [Patch(facecolor=colors[i], edgecolor="none") for i in range(len(thr))]
     if not inc: hand, hl = hand[::-1], labs[::-1]
-    else: hl = labs
+    else: hl = list(labs)
+    hand = hand + [plt.Line2D([], [], color="#111111", lw=1.8, ls=(0, (4, 2.5)))]
+    hl = hl + [f"reference {REFLAB[drv]}"]
     lg = fig.legend(hand, hl, title=ltitle, loc="upper left", bbox_to_anchor=(0.79, ytop - STRIP + 0.006),
-                    frameon=False, fontsize=20, title_fontsize=22, handlelength=1.6,
-                    handleheight=1.4, labelspacing=0.4)
+                    frameon=False, fontsize=18, title_fontsize=21, handlelength=1.6,
+                    handleheight=1.15, labelspacing=0.3)
     lg._legend_box.align = "left"
-fig.text(0.008, (T + B) / 2, "% of forests exposed to degradation driver", rotation=90,
+fb = pd.read_csv(f"{root}/outputs/col11/tables/tableS19_fire_annual.csv")
+fire_pal = palette("fire", 4)
+for c, bm in enumerate(BIOMES):
+    x0 = L + c * cw + (GAP if c > 0 else 0)
+    sax = fig.add_axes([x0 + 0.004, B + 0.03, cw - 0.008, B2 - B - 0.03 - 0.022])
+    if c == 0: sax.set_facecolor("#f2f2f2")
+    else: sax.patch.set_alpha(0)
+    g = fb[fb.biome == bm].sort_values("year")
+    sax.bar(g.year, g.pct_forest_burned, width=0.8, color=fire_pal[2], linewidth=0)
+    sax.set_xlim(1985.5, 2024.5); sax.set_ylim(0, 12)
+    sax.set_xticks([1986, 2024]); sax.set_xticks([2005], minor=True)
+    sax.tick_params(axis="x", which="both", labelsize=20, length=0, pad=6)
+    for lab, ha in zip(sax.get_xticklabels(), ["left", "right"]): lab.set_ha(ha)
+    sax.set_yticks([0, 5, 10]); sax.tick_params(axis="y", length=0, labelsize=16, labelcolor="#4d4d4d", labelleft=(c == 0))
+    sax.grid(axis="y", color="#e6e6e6", linewidth=1); sax.grid(axis="x", which="both", color="#eeeeee", linewidth=0.8)
+    sax.set_axisbelow(True)
+    for sp in ["top", "right", "bottom"]: sax.spines[sp].set_visible(False)
+    sax.spines["left"].set_visible(c > 0); sax.spines["left"].set_color("#dddddd")
+fig.text(L + 0.017, B2 - 0.004, "Forest burned each year (%)", fontsize=22, fontstyle="italic", va="top",
+         color="#222222", zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=3))
+fig.text(0.008, (T + B2) / 2, "% of forests exposed to degradation driver", rotation=90,
          fontsize=30, va="center")
 os.makedirs(out, exist_ok=True)
 fig.savefig(f"{out}/fig1_exposure_stacked.png", dpi=100)

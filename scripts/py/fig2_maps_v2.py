@@ -15,7 +15,7 @@ from palettes import palette
 root, indir = sys.argv[1], sys.argv[2]
 out = sys.argv[3] if len(sys.argv) > 3 else f"{root}/outputs/col11/figures"
 plt.rcParams.update({"font.family": "Liberation Sans"})
-UNEXPOSED = "#e3ebdd"
+UNEXPOSED = "#b9cfa9"   # forest not exposed (30 m insets), muted green
 # driver: tag, title, legend title, labels (code 1..n), code 1 most severe?
 P = {
  "edge": ("a)", "Edge area", "Distance to\nedge (m)",
