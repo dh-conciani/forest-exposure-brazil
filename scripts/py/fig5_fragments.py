@@ -2,7 +2,8 @@
 a) Number of fragments (log scale), Brazil and biomes, with the 1986-2024 % change labelled at 2024.
 b) Mean forest area per fragment, 1986 vs 2024 (log scale), with % change labelled.
 Drawn at print size for Elsevier/PECON: 190 mm wide (double column), 7-8 pt Arial-metric font.
-Usage: python3 scripts/py/fig5_fragments.py <repo_root> [outdir]"""
+Usage: python3 scripts/py/fig5_fragments.py <repo_root> [outdir] [--min05]
+  --min05: drop fragments <0.5 ha (below the MapBiomas minimum mapping area), as in the exposure metric."""
 import os, sys, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -10,10 +11,13 @@ from matplotlib.ticker import FixedLocator, NullLocator
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from palettes import BIOME_COLORS as BC, MM
 root = sys.argv[1]
-out = sys.argv[2] if len(sys.argv) > 2 else f"{root}/outputs/col11/figures"
+args = [a for a in sys.argv[2:] if not a.startswith("--")]
+MIN05 = "--min05" in sys.argv
+out = args[0] if args else f"{root}/outputs/col11/figures"
 plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 7.5, "axes.linewidth": 0.5,
                      "xtick.major.width": 0.5, "ytick.major.width": 0.5})
 f = pd.read_csv(f"{root}/outputs/col11/tables/tableS13_fragments_size_class.csv")
+if MIN05: f = f[f.size_class != "<0.5 ha"]
 g = f.groupby(["biome", "year"]).agg(n=("n_fragments_forest", "sum"), a=("forest_area_ha", "sum")).reset_index()
 g["mean"] = g.a / g.n
 g["idx"] = g.n / g.groupby("biome").n.transform(lambda s: s.iloc[0])
@@ -29,7 +33,7 @@ for bm in order:
     ends.append([bm, n1, f"{bm}  +{(n1 / n0 - 1) * 100:.0f}%"])
 ax.set_yscale("log"); ticks = [1e3, 3e3, 1e4, 3e4, 1e5, 3e5, 1e6, 3e6]
 ax.yaxis.set_major_locator(FixedLocator(ticks)); ax.yaxis.set_minor_locator(NullLocator())
-ax.set_yticklabels(["1,000", "3,000", "10,000", "30,000", "100,000", "300,000", "1 M", "3 M"]); ax.set_ylim(700, 3.5e6)
+ax.set_yticklabels(["1,000", "3,000", "10,000", "30,000", "100,000", "300,000", "1 M", "3 M"]); ax.set_ylim(500, 3.5e6)
 ax.set_xlim(1986, 2024); ax.set_xticks([1986, 1995, 2005, 2015, 2024])
 # de-overlap end labels (in log space)
 ends.sort(key=lambda e: e[1]); ly = []
@@ -72,5 +76,6 @@ for a_ in (ax, bx):
     for sp in ["left", "bottom"]: a_.spines[sp].set_color("#888888")
     a_.tick_params(length=2, labelsize=7, color="#888888")
 os.makedirs(out, exist_ok=True)
-fig.savefig(f"{out}/fig5_fragments.png", dpi=300); fig.savefig(f"{out}/fig5_fragments.pdf")
+sfx = "_min05ha" if MIN05 else ""
+fig.savefig(f"{out}/fig5_fragments{sfx}.png", dpi=300); fig.savefig(f"{out}/fig5_fragments{sfx}.pdf")
 print("ok")
