@@ -10,12 +10,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.patches import ConnectionPatch, Rectangle, Patch
+import matplotlib.patheffects as pe
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from palettes import palette
 root, indir = sys.argv[1], sys.argv[2]
 out = sys.argv[3] if len(sys.argv) > 3 else f"{root}/outputs/col11/figures"
 plt.rcParams.update({"font.family": "Liberation Sans"})
-UNEXPOSED = "#b9cfa9"   # forest not exposed (30 m insets), muted green
+UNEXPOSED = "#b9cfa9"   # forest not exposed, muted green
+FOREST = os.path.join(indir, "fig2_national_forest_2024.tif")   # optional: % forest per 2 km cell
+HAS_FOREST = os.path.exists(FOREST)
 # driver: tag, title, legend title, labels (code 1..n), code 1 most severe?
 P = {
  "edge": ("a)", "Edge area", "Distance to\nedge (m)",
@@ -62,11 +65,18 @@ for drv, (tag, title, ltitle, labs, sev_first) in P.items():
     show = np.where((cls > 0) & (pct > 0), cls, 0)
     rgba = cmap(norm(show))
     rgba[..., 3] = np.where(show > 0, np.clip(0.25 + pct / 50.0, 0, 1), 0)
+    if HAS_FOREST:   # forest not exposed underneath, opacity by forest cover
+        (fp,), fb_ = read(FOREST)
+        base = np.zeros(fp.shape + (4,)); base[..., :3] = matplotlib.colors.to_rgb(UNEXPOSED)
+        base[..., 3] = np.where(fp > 0, np.clip(0.25 + fp / 50.0, 0, 1), 0)
+        ax.imshow(base, extent=[fb_.left, fb_.right, fb_.bottom, fb_.top], interpolation="nearest", zorder=0.9)
     ax.imshow(rgba, extent=ext, interpolation="nearest", zorder=1)
-    bs = bio[::6, ::6]                         # coarser biome grid -> smoother borders
+    bs = bio[::10, ::10]                         # coarser biome grid -> smoother borders
     for code in BIOME_NAMES:
-        ax.contour((bs == code).astype(float), levels=[0.5], colors="#8a8a8a", linewidths=0.7,
+        ax.contour((bs == code).astype(float), levels=[0.5], colors="#555555", linewidths=0.8,
                    extent=ext, origin="upper", zorder=2)
+    for coll in ax.collections[-len(BIOME_NAMES):]:
+        coll.set_path_effects([pe.Stroke(linewidth=2.0, foreground="white"), pe.Normal()])
     ax.contour((bs > 0).astype(float), levels=[0.5], colors="#222222", linewidths=1.0,
                extent=ext, origin="upper", zorder=3)
     if not labelled:
@@ -91,6 +101,21 @@ for drv, (tag, title, ltitle, labs, sev_first) in P.items():
     irgba = icmap(BoundaryNorm(np.arange(-0.5, len(cols) + 1.5), icmap.N)(c)); irgba[nonforest] = (1, 1, 1, 1)
     iax.imshow(irgba, extent=[ib.left, ib.right, ib.bottom, ib.top], interpolation="nearest")
     iax.set_title("30 m detail", fontsize=15, pad=4, color="#444444")
+    # inset scale bar (5 km)
+    latc = (ib.bottom + ib.top) / 2; dkm = 5 / (111.32 * np.cos(np.radians(latc)))
+    x0s, y0s = ib.left + 0.06 * (ib.right - ib.left), ib.bottom + 0.07 * (ib.top - ib.bottom)
+    iax.plot([x0s, x0s + dkm], [y0s, y0s], color="black", lw=3, solid_capstyle="butt",
+             path_effects=[pe.Stroke(linewidth=6, foreground="white"), pe.Normal()])
+    iax.text(x0s + dkm / 2, y0s + 0.03 * (ib.top - ib.bottom), "5 km", ha="center", va="bottom", fontsize=14,
+             path_effects=[pe.withStroke(linewidth=3, foreground="white")])
+    iax.set_xlim(ib.left, ib.right); iax.set_ylim(ib.bottom, ib.top)
+    # national scale bar (500 km at 25° S) and north arrow
+    dk = 500 / (111.32 * np.cos(np.radians(25)))
+    ax.plot([-72.5, -72.5 + dk], [-31.5, -31.5], color="black", lw=3, solid_capstyle="butt")
+    for xx in (-72.5, -72.5 + dk): ax.plot([xx, xx], [-31.9, -31.1], color="black", lw=1.5)
+    ax.text(-72.5 + dk / 2, -30.8, "500 km", ha="center", va="bottom", fontsize=15)
+    ax.annotate("N", xy=(-71.0, -24.0), xytext=(-71.0, -27.6), ha="center", fontsize=16, fontweight="bold",
+                arrowprops=dict(arrowstyle="-|>", color="black", lw=1.5, mutation_scale=18))
     pad = 0.45
     ax.add_patch(Rectangle((ib.left - pad, ib.bottom - pad), ib.right - ib.left + 2 * pad, ib.top - ib.bottom + 2 * pad,
                            fill=False, edgecolor="#222222", lw=1.6, zorder=6))
@@ -101,7 +126,7 @@ for drv, (tag, title, ltitle, labs, sev_first) in P.items():
     # legend (right of the map), most severe on top, plus the inset's unexposed forest
     order = list(range(len(labs)))[::-1] if not sev_first else list(range(len(labs)))
     hand = [Patch(facecolor=cols[i], edgecolor="none") for i in order] + [Patch(facecolor=UNEXPOSED, edgecolor="none")]
-    hl = [labs[i] for i in order] + ["forest not\nexposed (30 m)"]
+    hl = [labs[i] for i in order] + (["forest not\nexposed"] if HAS_FOREST else ["forest not\nexposed (30 m)"])
     lg = fig.legend(hand, hl, title=ltitle, loc="upper left", bbox_to_anchor=(cx0 + 0.345, top - 0.045),
                     frameon=False, fontsize=18, title_fontsize=19, handlelength=1.5, handleheight=1.1,
                     labelspacing=0.25)

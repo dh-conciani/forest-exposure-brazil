@@ -101,7 +101,7 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
     if not inc: hand, hl = hand[::-1], labs[::-1]
     else: hl = list(labs)
     hand = hand + [plt.Line2D([], [], color="#111111", lw=1.8, ls=(0, (4, 2.5)))]
-    hl = hl + [f"reference {REFLAB[drv]}"]
+    hl = hl + [f"literature-based\nthreshold ({REFLAB[drv]})"]
     lg = fig.legend(hand, hl, title=ltitle, loc="upper left", bbox_to_anchor=(0.79, ytop - STRIP + 0.006),
                     frameon=False, fontsize=18, title_fontsize=21, handlelength=1.6,
                     handleheight=1.15, labelspacing=0.3)

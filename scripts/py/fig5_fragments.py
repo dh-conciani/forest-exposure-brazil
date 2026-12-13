@@ -1,6 +1,6 @@
 """Fig. 5 (proposed main figure): native-vegetation fragments containing forest, 1986-2024 (Table S13).
-a) Number of fragments relative to 1986 (log scale), Brazil and biomes, with % change labelled at 2024.
-b) Mean forest area per fragment, 1986 vs 2024 (log scale).
+a) Number of fragments (log scale), Brazil and biomes, with the 1986-2024 % change labelled at 2024.
+b) Mean forest area per fragment, 1986 vs 2024 (log scale), with % change labelled.
 Drawn at print size for Elsevier/PECON: 190 mm wide (double column), 7-8 pt Arial-metric font.
 Usage: python3 scripts/py/fig5_fragments.py <repo_root> [outdir]"""
 import os, sys, numpy as np, pandas as pd, matplotlib
@@ -19,28 +19,29 @@ g["mean"] = g.a / g.n
 g["idx"] = g.n / g.groupby("biome").n.transform(lambda s: s.iloc[0])
 order = ["Brazil", "Amazon", "Caatinga", "Cerrado", "Atlantic Forest", "Pampa", "Pantanal"]
 fig = plt.figure(figsize=(190 * MM, 82 * MM), dpi=300)
-ax = fig.add_axes([0.085, 0.14, 0.40, 0.76]); bx = fig.add_axes([0.735, 0.14, 0.25, 0.76])
+ax = fig.add_axes([0.115, 0.14, 0.37, 0.76]); bx = fig.add_axes([0.735, 0.14, 0.25, 0.76])
 # a) relative number of fragments
 ends = []
 for bm in order:
     s = g[g.biome == bm].sort_values("year")
-    ax.plot(s.year, s.idx, color=BC[bm], lw=1.8 if bm == "Brazil" else 1.1, zorder=3 if bm == "Brazil" else 2)
+    ax.plot(s.year, s.n, color=BC[bm], lw=1.8 if bm == "Brazil" else 1.1, zorder=3 if bm == "Brazil" else 2)
     n0, n1 = s.n.iloc[0], s.n.iloc[-1]
-    ends.append([bm, s.idx.iloc[-1], f"{bm}  +{(n1 / n0 - 1) * 100:.0f}%"])
-ax.set_yscale("log"); ax.yaxis.set_major_locator(FixedLocator([1, 2, 4, 8, 16])); ax.yaxis.set_minor_locator(NullLocator())
-ax.set_yticklabels(["1×", "2×", "4×", "8×", "16×"]); ax.set_ylim(0.9, 18)
+    ends.append([bm, n1, f"{bm}  +{(n1 / n0 - 1) * 100:.0f}%"])
+ax.set_yscale("log"); ticks = [1e3, 3e3, 1e4, 3e4, 1e5, 3e5, 1e6, 3e6]
+ax.yaxis.set_major_locator(FixedLocator(ticks)); ax.yaxis.set_minor_locator(NullLocator())
+ax.set_yticklabels(["1,000", "3,000", "10,000", "30,000", "100,000", "300,000", "1 M", "3 M"]); ax.set_ylim(700, 3.5e6)
 ax.set_xlim(1986, 2024); ax.set_xticks([1986, 1995, 2005, 2015, 2024])
 # de-overlap end labels (in log space)
 ends.sort(key=lambda e: e[1]); ly = []
 for e in ends:
     y = np.log10(e[1])
-    if ly and y - ly[-1] < 0.075: y = ly[-1] + 0.075
+    if ly and y - ly[-1] < 0.16: y = ly[-1] + 0.16
     ly.append(y)
 for e, y in zip(ends, ly):
     ax.annotate(e[2], (2024, e[1]), xytext=(2025.2, 10 ** y), textcoords="data", va="center", fontsize=7,
                 color=BC[e[0]], fontweight="bold" if e[0] == "Brazil" else "normal", annotation_clip=False,
                 arrowprops=dict(arrowstyle="-", color=BC[e[0]], lw=0.4, shrinkA=0, shrinkB=1))
-ax.set_ylabel("Fragments containing forest\n(relative to 1986)", fontsize=7.5)
+ax.set_ylabel("Native fragments containing forest\n(number, log scale)", fontsize=7.5)
 ax.set_title("a) Number of fragments", loc="left", fontsize=8.5, fontweight="bold")
 # b) mean forest per fragment, dumbbell
 yy = np.arange(len(order))[::-1]
@@ -51,7 +52,9 @@ for y, bm in zip(yy, order):
                                                                 mutation_scale=7, shrinkA=2, shrinkB=1))
     bx.scatter([m0], [y], s=16, facecolor="white", edgecolor=BC[bm], lw=1, zorder=3)
     bx.scatter([m1], [y], s=16, color=BC[bm], zorder=3)
-bx.set_xscale("log"); bx.set_xlim(12, 6000)
+    bx.text(max(m0, m1) * 1.25, y, f"{(m1 / m0 - 1) * 100:+.0f}%".replace("-", "\u2212"), va="center", fontsize=7, color=BC[bm],
+            fontweight="bold" if bm == "Brazil" else "normal")
+bx.set_xscale("log"); bx.set_xlim(12, 12000)
 bx.xaxis.set_major_locator(FixedLocator([10, 30, 100, 300, 1000, 3000])); bx.xaxis.set_minor_locator(NullLocator())
 bx.set_xticklabels(["10", "30", "100", "300", "1,000", "3,000"])
 bx.set_yticks(yy); bx.set_yticklabels(order)
