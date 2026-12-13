@@ -11,7 +11,7 @@ Legenda: **[outra frente]** depende de outra thread; **[você]** decisão ou dad
 | R1-17, R2-5.4, R2-2.3 (parte fragmentos) | Tabela S13 e Fig. S6 a/b/c ainda são placeholder | [outra frente: fragmentos, aguarda seu CSV] |
 | R1-03, R1-16, R1-17, R1-18, R1-21, R2-5.2, R2-5.3 | Tabela S4 (evidências por limiar) é placeholder. A carta cita Nunes 2023, Bourgoin 2024, Harper 2024, Parra-Sanchez & Banks-Leite 2020, Oliveira Júnior 2026, Boscolo 2008 e Cochrane & Laurance 2002, que **não estão** na lista de referências do manuscrito | [você] |
 | R1-05, R1-06, R2-10.1, R2-10.1b | Graphical abstract v3 aguarda sua aprovação; carta ainda com "[PENDING — design]". Conferir se o GA tem o mapa de exposição combinada (nº de vetores por pixel) que a carta promete | [você] + [figura] |
-| R1-26 | Mapas da Fig. 2 em escala sequencial; carta com "[PENDING — Fig. 2 maps]" | [figura] |
+| R1-26 | Mapas da Fig. 2 em escala sequencial: FEITO (fig2_maps_v2, no Doc como sugestão); carta: thread de texto atualiza | [texto] |
 | R2-4.1 | Fig. S1 (fluxograma) ainda é rascunho "to be redrawn" | [figura] |
 | R2-8.9, R2-6.1 | A carta diz que a Fig. 3 tem gradiente de anos e trajetórias; a legenda da Fig. 3 ainda diz "Each point represents a year. Points are colored by biome" | [figura] + [sugestão] |
 | R2-2.1 | URL do repositório e DOI do Zenodo (placeholders ficam até o fim) | [você, no fim] |
