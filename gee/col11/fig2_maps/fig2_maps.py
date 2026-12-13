@@ -199,6 +199,35 @@ def export_forest(y=YEAR):
     return t
 
 
+def fragment_density(y):
+    """~2 km: number of native-vegetation fragments (>= 0.5 ha) per cell, counted fractionally.
+    Each 30 m native pixel adds (pixel area / area of its patch), so a fragment adds exactly 1 in total,
+    split among the cells it covers. Uses the Degradation Module patch-size product (ha, native vegetation),
+    the same unit as the small-sized patch driver and the fragment counts (Fig. 1 / Table S4)."""
+    proj = ee.Projection("EPSG:4326").scale(CONFIG["national_deg"], CONFIG["national_deg"])
+    p = ee.Image(CONFIG["patch"].format(y=y)).select(0)
+    native = ee.Image(CONFIG["lulc"]).select(f"classification_{y}").projection()
+    w = (ee.Image.pixelArea().divide(1e4).divide(p).updateMask(p.gte(0.5))
+           .setDefaultProjection(native))
+    return (w.reduceResolution(ee.Reducer.sum(), maxPixels=65535).reproject(proj)
+             .unmask(0).toFloat().rename(f"n_{y}"))
+
+
+def export_fragments(y0=1986, y1=YEAR):
+    """fig_fragments_density_<y0>_<y1>.tif: bands n_<y0>, n_<y1> (fragments per 2 km cell), same grid as Fig. 2."""
+    W, S, E, N = CONFIG["region"]
+    d = CONFIG["national_deg"]
+    img = ee.Image.cat([fragment_density(y0), fragment_density(y1)])
+    t = ee.batch.Export.image.toDrive(
+        image=img, description=f"fig_fragments_density_{y0}_{y1}",
+        folder=CONFIG["drive_folder"], fileNamePrefix=f"fig_fragments_density_{y0}_{y1}",
+        region=ee.Geometry.Rectangle([W, S, E, N], None, False),
+        crs="EPSG:4326", crsTransform=[d, 0, W, 0, -d, N],
+        maxPixels=1e10, fileFormat="GeoTIFF", formatOptions={"cloudOptimized": False})
+    t.start(); print("started", t.config["description"])
+    return t
+
+
 def status(tasks):
     for t in tasks:
         s = t.status()
