@@ -54,8 +54,8 @@ k = 3.0
 off = {"Edge area": (-30, 5), "Small-sized patches": (4, -1), "Habitat isolation": (4, -2), "Fire frequency": (4, -2)}
 for j, v in enumerate(vars_):
     x, y = lA[j, 0] * k, lA[j, 1] * k
-    ax.annotate("", xy=(x, y), xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", color=vcol[v], lw=1.0, mutation_scale=7), zorder=5)
-    ax.annotate(short[v], (x, y), xytext=off[v], textcoords="offset points", color=vcol[v], fontsize=7, fontweight="bold",
+    ax.annotate("", xy=(x, y), xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", color="#444444", lw=1.0, mutation_scale=7), zorder=5)
+    ax.annotate(short[v], (x, y), xytext=off[v], textcoords="offset points", color="#333333", fontsize=7, fontweight="bold",
                 va="center", path_effects=[pe.withStroke(linewidth=2, foreground="white")], zorder=6)
 ax.axhline(0, color="#bbbbbb", lw=0.4, ls="--", zorder=0); ax.axvline(0, color="#bbbbbb", lw=0.4, ls="--", zorder=0)
 ax.set_ylim(-3.2, 1.8)

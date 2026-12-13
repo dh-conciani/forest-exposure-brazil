@@ -62,7 +62,7 @@ for i, v in enumerate(vars_):
                                                              mutation_scale=7), zorder=1)
     pal = palette(key[v], 5 if key[v] != "fire" else 4)
     c = pal[-2] if key[v] != "patch" else "#555555"
-    ax.annotate(v, (x, y), xytext=lab_off[v], textcoords="offset points", fontsize=7.5, color=c,
+    ax.annotate(v, (x, y), xytext=lab_off[v], textcoords="offset points", fontsize=7.5, color="#333333",
                 fontweight="bold", ha="left", va="center", zorder=6,
                 path_effects=[pe.withStroke(linewidth=2.2, foreground="white")])
 ax.axhline(0, color="#bbbbbb", lw=0.5, ls="--", zorder=0); ax.axvline(0, color="#bbbbbb", lw=0.5, ls="--", zorder=0)
