@@ -39,10 +39,10 @@ specs = [
  ("Fire frequency", "fire", "d)", "Number of fires\n(1985–2024)", [1, 2, 3, 4], False,
   ["1", "2", "3", "4+"], 40),
 ]
-fig = plt.figure(figsize=(18, 22.26), dpi=100)   # 190 x 235 mm (PECON full page)
-L, R, T, B = 0.07, 0.77, 0.94, 0.008
+fig = plt.figure(figsize=(18, 19.42), dpi=100)   # 190 x 205 mm (PECON double column)
+L, R, T, B = 0.065, 0.81, 0.93, 0.008
 B2 = B + 0.100                                # top of the annual-burned strip
-STRIP = 0.032                                # space for the driver title above each row
+STRIP = 0.035                                # space for the driver title above each row
 GAP = 0.012                                   # extra space after the Brazil column
 ncol, nrow = 7, 4; cw = (R - L - GAP) / ncol; rh = (T - B2) / nrow
 YB, YT = B + 0.012, T + 0.055
@@ -102,8 +102,8 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
     else: hl = list(labs)
     hand = hand + [plt.Line2D([], [], color="#111111", lw=1.8, ls=(0, (4, 2.5)))]
     hl = hl + [f"literature-based\nthreshold ({REFLAB[drv]})"]
-    lg = fig.legend(hand, hl, title=ltitle, loc="upper left", bbox_to_anchor=(0.79, ytop - STRIP + 0.006),
-                    frameon=False, fontsize=18, title_fontsize=21, handlelength=1.6,
+    lg = fig.legend(hand, hl, title=ltitle, loc="upper left", bbox_to_anchor=(0.822, ytop - STRIP + 0.006),
+                    frameon=False, fontsize=17, title_fontsize=20, handlelength=1.6,
                     handleheight=1.15, labelspacing=0.3)
     lg._legend_box.align = "left"
 fb = pd.read_csv(f"{root}/outputs/col11/tables/tableS19_fire_annual.csv")
