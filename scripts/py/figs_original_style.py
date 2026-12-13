@@ -1,4 +1,4 @@
-"""Revised Figs. 3 and 4 redrawn in the art and pixel size of the submitted figures,
+"""Revised Fig. 3 redrawn in the art and pixel size of the submitted figures,
 applying the reviewers' requests (R1-26/R1-33 one sequential palette per driver, see palettes.py; R2-8.9 non-overlapping
 class intervals, Brazil removed from the PCA, legible years; years 1986-2024, Col. 11).
 Usage: python3 scripts/py/figs_original_style.py <repo_root>"""
@@ -62,38 +62,5 @@ ax.legend(hand, list(bcol), title="Biome", fontsize=17, title_fontsize=19, frame
 fig.text(0.99, 0.02, "Point opacity increases from 1986 (light) to 2024 (dark)", ha="right", fontsize=14, color="#555555")
 fig.tight_layout(); fig.savefig(f"{out}/fig3_pca.png", dpi=100); fig.savefig(f"{out}/fig3_pca.pdf"); plt.close(fig)
 
-# ---------------- Fig. 4: heatmap, original ggplot theme_minimal layout ----------------
-from matplotlib.colors import LinearSegmentedColormap
-a = pd.read_csv(f"{root}/outputs/col11/tables/tableS8a_exposure_by_ibge_vegetation_type.csv")
-b = pd.read_csv(f"{root}/outputs/col11/tables/tableS8b_ranking_sensitivity.csv")
-b = b[b.scenario == "2024, equal weights"].sort_values("mean_pct")   # most exposed on top
-m = a[a.year == 2024].pivot(index="legenda_1", columns="driver", values="pct").loc[b.legenda_1, vars_]
-keys = ["edge", "patch", "isolation", "fire"]
-fig = plt.figure(figsize=(20.48, 17.92), dpi=100)
-ax = fig.add_axes([0.355, 0.235, 0.45, 0.745])
-ims = []
-for j, k in enumerate(keys):       # each column in the palette of its driver (as in Figs. 1 and 2)
-    col = np.full(m.shape, np.nan); col[:, j] = m.values[:, j]
-    ims.append(ax.imshow(col, cmap=dcmap(k), vmin=0, vmax=100, aspect="auto", origin="lower",
-                         extent=(-0.5, m.shape[1] - 0.5, -0.5, m.shape[0] - 0.5)))
-for i in range(m.shape[0]):
-    for j in range(m.shape[1]):
-        v = m.values[i, j]
-        ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=27,
-                color="white" if v > 45 else "black")
-ax.set_xlim(-0.5, m.shape[1] - 0.5); ax.set_ylim(-0.5, m.shape[0] - 0.5)
-ax.set_xticks(range(4), ["Edge Area\n(≤150 m)", "Small-Sized Patches\n(≤50 ha)",
-                         "Habitat Isolation\n(≥5 km)", "Fire\n(≥1 since 1985)"],
-              rotation=45, ha="right", rotation_mode="anchor", fontsize=26, color="#4d4d4d")
-ax.set_yticks(range(m.shape[0]), b.type, fontsize=26, color="#4d4d4d")
-ax.tick_params(length=12, color="#e5e5e5", width=2)
-for s in ax.spines.values(): s.set_visible(False)
-ax.set_xlabel("Degradation Driver", fontsize=34, labelpad=14)
-fig.text(0.835, 0.70, "% exposed\n(2024)", fontsize=32, va="bottom")
-for j, (k, im) in enumerate(zip(keys, ims)):
-    cax = fig.add_axes([0.84 + j * 0.035, 0.42, 0.018, 0.26])
-    cb = fig.colorbar(im, cax=cax); cb.outline.set_visible(False)
-    cb.set_ticks([0, 25, 50, 75, 100]); cb.ax.tick_params(labelsize=20, length=0)
-    if j < 3: cb.ax.set_yticklabels([])
-fig.savefig(f"{out}/fig4_forest_type_exposure.png", dpi=100); fig.savefig(f"{out}/fig4_forest_type_exposure.pdf"); plt.close(fig)
-print("ok", ve[:2])
+# Fig. 4 (Box 1) is drawn by fig4_forest_type_exposure.py (same layout/style as Fig. 1)
+print("ok")

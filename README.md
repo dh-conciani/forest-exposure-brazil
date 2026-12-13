@@ -124,12 +124,12 @@ forest-exposure-brazil/
 | `figS2_correlations_raw_vs_diff`, `tableS5c` | Figure S2 | 04 |
 | `figS3_rank_sensitivity`, `tableS6a–c` | Figure S3, Table S6 (new) | 05 |
 | `tableS7_denominator_decomposition` | Table S7 (new) | 06 |
-| `fig4_forest_type_exposure` (final art), `tableS8a/b` | Box 1 / Figure 4, Table S12 | `py/figs_original_style.py`, 07 |
+| `fig4_forest_type_exposure` (final art), `tableS8a/b` | Box 1 / Figure 4, Table S12 | `py/fig4_forest_type_exposure.py`, 07 |
 | `text_numbers_check` | internal QA of values quoted in the text (col9) | 08 |
 | `figS4_edge_age`, `tableS9_edge_age_150m` | Figure S4, Table S9 (col11) | 09 |
 | `comparison/tableS10_col9_vs_col11_scenario` | Table S10 | 10 |
 
-Final Fig. 1 keeps the pixel size of the submitted figure with a revised layout (`python3 scripts/py/fig1_exposure_stacked.py .`); Figs. 3 and 4 keep the original art (`python3 scripts/py/figs_original_style.py .`). Driver palettes: `scripts/py/palettes.py`; scripts 02/04/07 still write their exploratory versions under the same table outputs. Supplementary numbering: see `docs/numbering_map.md`.
+Final Fig. 1 keeps the pixel size of the submitted figure with a revised layout (`python3 scripts/py/fig1_exposure_stacked.py .`); Final Fig. 4 (Box 1) uses the same layout as Fig. 1: white background, bold driver titles with a coloured marker and threshold, one 0–100% sequential scale per driver from `palettes.py`, rows ordered by the exposure ranking, 180 × 91 mm (full page width), fonts 8–8.5 pt (`python3 scripts/py/fig4_forest_type_exposure.py .`). Fig. 3 keeps the original art (`python3 scripts/py/figs_original_style.py .`). Driver palettes: `scripts/py/palettes.py`; scripts 02/04/07 still write their exploratory versions under the same table outputs. Supplementary numbering: see `docs/numbering_map.md`.
 
 Figure 2 (maps) is produced from the GEE rasters in QGIS; see `gee/README.md`.
 
