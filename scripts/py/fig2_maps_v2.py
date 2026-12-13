@@ -68,15 +68,15 @@ for drv, (tag, title, ltitle, labs, sev_first) in P.items():
     if HAS_FOREST:   # forest not exposed underneath, opacity by forest cover
         (fp,), fb_ = read(FOREST)
         base = np.zeros(fp.shape + (4,)); base[..., :3] = matplotlib.colors.to_rgb(UNEXPOSED)
-        base[..., 3] = np.where(fp > 0, np.clip(0.25 + fp / 50.0, 0, 1), 0)
+        base[..., 3] = np.where(fp > 0, 0.08 + 0.42 * fp / 100.0, 0)   # light: max 50% opacity
         ax.imshow(base, extent=[fb_.left, fb_.right, fb_.bottom, fb_.top], interpolation="nearest", zorder=0.9)
     ax.imshow(rgba, extent=ext, interpolation="nearest", zorder=1)
     bs = bio[::10, ::10]                         # coarser biome grid -> smoother borders
     for code in BIOME_NAMES:
-        ax.contour((bs == code).astype(float), levels=[0.5], colors="#555555", linewidths=0.8,
+        ax.contour((bs == code).astype(float), levels=[0.5], colors="#111111", linewidths=0.75,
                    extent=ext, origin="upper", zorder=2)
     for coll in ax.collections[-len(BIOME_NAMES):]:
-        coll.set_path_effects([pe.Stroke(linewidth=2.0, foreground="white"), pe.Normal()])
+        coll.set_path_effects([pe.Stroke(linewidth=2.8, foreground="white"), pe.Normal()])
     ax.contour((bs > 0).astype(float), levels=[0.5], colors="#222222", linewidths=1.0,
                extent=ext, origin="upper", zorder=3)
     if not labelled:
@@ -125,7 +125,7 @@ for drv, (tag, title, ltitle, labs, sev_first) in P.items():
                                        color="#666666", lw=0.9, zorder=3))
     # legend (right of the map), most severe on top, plus the inset's unexposed forest
     order = list(range(len(labs)))[::-1] if not sev_first else list(range(len(labs)))
-    hand = [Patch(facecolor=cols[i], edgecolor="none") for i in order] + [Patch(facecolor=UNEXPOSED, edgecolor="none")]
+    hand = [Patch(facecolor=cols[i], edgecolor="none") for i in order] + [Patch(facecolor=UNEXPOSED, alpha=0.6, edgecolor="none")]
     hl = [labs[i] for i in order] + (["forest not\nexposed"] if HAS_FOREST else ["forest not\nexposed (30 m)"])
     lg = fig.legend(hand, hl, title=ltitle, loc="upper left", bbox_to_anchor=(cx0 + 0.345, top - 0.045),
                     frameon=False, fontsize=18, title_fontsize=19, handlelength=1.5, handleheight=1.1,
