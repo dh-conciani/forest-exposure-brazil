@@ -39,8 +39,8 @@ STRIP = 0.032                                # space for the driver title above 
 GAP = 0.012                                   # extra space after the Brazil column
 ncol, nrow = 7, 4; cw = (R - L - GAP) / ncol; rh = (T - B) / nrow
 YB, YT = B + 0.012, T + 0.055
-fig.add_artist(Rectangle((L + 0.001, YB), cw - 0.002, YT - YB, facecolor="#f2f2f2",
-                         edgecolor="none", zorder=-10, transform=fig.transFigure))
+fig.add_artist(Rectangle((L + 0.001, T + 0.005), cw - 0.002, YT - T - 0.005, facecolor="#f2f2f2",
+                         edgecolor="none", zorder=-10, transform=fig.transFigure))   # Brazil title cell
 for c in range(1, len(BIOMES)):
     xd = L + c * cw + GAP - 0.0005 if c > 1 else L + cw + GAP / 2
     fig.add_artist(plt.Line2D([xd, xd], [YB, YT], color="#d9d9d9", linewidth=1.2, zorder=-9))
@@ -51,7 +51,8 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
     for c, bm in enumerate(BIOMES):
         x0 = L + c * cw + (GAP if c > 0 else 0)
         ax = fig.add_axes([x0 + 0.004, T - (r + 1) * rh + (0.028 if r == 3 else 0.012), cw - 0.008, rh - STRIP - (0.028 if r == 3 else 0.012)])
-        ax.patch.set_alpha(0)
+        if c == 0: ax.set_facecolor("#f2f2f2")   # Brazil: grey only inside the panels
+        else: ax.patch.set_alpha(0)
         sub = d[(d.driver == drv) & (d.biome == bm)]
         if drv == "Fire frequency":
             w = sub.pivot(index="year", columns="threshold", values="pct_exposed")
@@ -85,7 +86,8 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
     fig.add_artist(Rectangle((L + 0.006, ytop - 0.026), 0.006, 0.022, facecolor=pal[-2] if key != "patch" else "#555555",
                              edgecolor="none", transform=fig.transFigure))
     fig.text(L + 0.017, ytop - 0.004, f"{tag} {drv}", fontsize=30, fontweight="bold", va="top",
-             color="#222222")
+             color="#222222", zorder=5,
+             bbox=dict(facecolor="white", edgecolor="none", pad=4))
     hand = [Patch(facecolor=colors[i], edgecolor="none") for i in range(len(thr))]
     if not inc: hand, hl = hand[::-1], labs[::-1]
     else: hl = labs
