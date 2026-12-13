@@ -1,5 +1,12 @@
 # New GEE exports needed for the revision
 
+> **Collection 11 status (3 Dec 2026):** G1, G2 and G4 are implemented in
+> `gee/col11/revision_runs/revision_runs.py` (CSVs -> `data/raw/col11/revision/`,
+> read by `scripts/11_revision_runs.R`). G3 is covered by the module (true-area patch
+> size) and the EPSG:5880 isolation pipeline; G5 is taken from the ATBD; G7 is optional; G6 dropped (R2 8.8
+> answered by citing the source of the 37 % figure).
+> The year range is 1986-2024 and the stable-forest mask uses all 39 years.
+
 Analyses below cannot be done with the existing tables. Each run must export a CSV with the
 same structure as `data/raw/biome/*.csv` (or the long format of `getArea_IBGE.js`) into
 `data/raw/revision/`, and is then read by a new R script (numbers reserved below).

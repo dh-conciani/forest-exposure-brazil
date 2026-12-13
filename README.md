@@ -2,13 +2,13 @@
 
 Code and data to reproduce the tables, statistics and figures of
 
-> Conciani et al. *Tracking the decline: forest exposure to degradation drivers in Brazil, 1986–2022.*
+> Conciani et al. *Tracking the decline: forest exposure to degradation drivers in Brazil, 1986–2024.*
 > Perspectives in Ecology and Conservation (revised submission, PECON-D-26-00178).
 
 The repository is frozen at the release cited in the paper (`vX.Y.Z`, DOI: `10.5281/zenodo.XXXXXXX` — **to be minted on Zenodo after the final run**).
 It documents *exactly* what was run for the paper. The operational MapBiomas
 Degradation Module (<https://github.com/mapbiomas/brazil-degradation>) has since moved to
-Collection 10.1 / Fire Collection 4.1 and other parameters; see [`gee/README.md`](gee/README.md)
+Collection 10.1 / Fire Collection 4.1 and other parameters (the revised paper uses LULC Collection 11 and Fire Collection 5, in `gee/col11/`); see [`gee/README.md`](gee/README.md)
 for the mapping between the two.
 
 ## What is measured
@@ -117,17 +117,19 @@ forest-exposure-brazil/
 
 | Output | Manuscript item | Script |
 |---|---|---|
-| `fig1_exposure_timeseries` | Figure 1 | 02 |
+| `fig1_exposure_stacked` | Figure 1 (final art) | `py/figs_original_style.py` |
 | `tableS3_trends_mannkendall_sen`, `tableS3b_trend_counts` | Table S3 (new) | 03 |
 | `tableS4_rates_scenario` | Table S4 (new) | 03 |
-| `fig3_pca_revised`, `tableS5a/b` | Figure 3, Table S5 | 04 |
+| `fig3_pca` (final art), `tableS5a/b` | Figure 3, Table S8 | `py/figs_original_style.py`, 04 |
 | `figS2_correlations_raw_vs_diff`, `tableS5c` | Figure S2 | 04 |
 | `figS3_rank_sensitivity`, `tableS6a–c` | Figure S3, Table S6 (new) | 05 |
 | `tableS7_denominator_decomposition` | Table S7 (new) | 06 |
-| `fig4_forest_type_exposure_ranking`, `tableS8a/b` | Box 1 / Figure 4, Table S8 | 07 |
+| `fig4_forest_type_exposure` (final art), `tableS8a/b` | Box 1 / Figure 4, Table S12 | `py/figs_original_style.py`, 07 |
 | `text_numbers_check` | internal QA of values quoted in the text (col9) | 08 |
 | `figS4_edge_age`, `tableS9_edge_age_150m` | Figure S4, Table S9 (col11) | 09 |
 | `comparison/tableS10_col9_vs_col11_scenario` | Table S10 | 10 |
+
+Final Figs. 1, 3 and 4 keep the art and pixel size of the submitted figures (`python3 scripts/py/figs_original_style.py .`); scripts 02/04/07 still write their exploratory versions under the same table outputs. Supplementary numbering: see `docs/numbering_map.md`.
 
 Figure 2 (maps) is produced from the GEE rasters in QGIS; see `gee/README.md`.
 
@@ -147,3 +149,15 @@ Inputs in `data/raw/` are the exact CSV exports used in the paper.
 ## License
 
 Code: MIT. Data: CC-BY 4.0 (MapBiomas).
+
+## Fragment metrics
+
+Patch size, fragment counts and fragment area follow the fragment-area algorithm of
+LSMetrics (8-neighbour clumps of native vegetation, summed area), adapted and optimized
+for all of Brazil at 30 m in the MapBiomas Degradation Module and in
+`lsmetrics/COL11_FOR_PAPER/`:
+
+Niebuhr, B. B. S., Martello, F., Ribeiro, J. W., Vancine, M. H., Muylaert, R. L., Campos,
+V. E. W., … Ribeiro, M. C. (2018). Landscape Metrics (LSMetrics): a spatially explicit tool
+for calculating connectivity and other ecologically-scaled landscape metrics. In
+preparation. https://github.com/LEEClab/LS_METRICS

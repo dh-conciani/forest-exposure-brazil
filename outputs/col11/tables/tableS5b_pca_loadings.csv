@@ -1,9 +1,12 @@
 driver,PC1,PC2,analysis
-Edge area,0.6784087412679165,-0.19564054435245024,A_standardized_pooled
-Small-sized patches,0.6767045998869641,-0.2089124814899343,A_standardized_pooled
-Fire frequency,-0.286063741608588,-0.9581650966734256,A_standardized_pooled
-Edge area,0.5827658999708181,0.10286483169459228,B_within_biome
-Small-sized patches,0.5758981339866782,0.6475824738069473,B_within_biome
-Fire frequency,0.5733456593555629,-0.7550203745717841,B_within_biome
-Edge area,0.7071067811865477,0.7071067811865474,B2_within_biome_no_fire
-Small-sized patches,0.7071067811865474,-0.7071067811865477,B2_within_biome_no_fire
+Edge area,0.5548592001895283,-0.1287052012571304,A_standardized_pooled
+Small-sized patches,0.5740267178903302,-0.15107157301568672,A_standardized_pooled
+Habitat isolation,0.5660628361631602,-0.07526917811476465,A_standardized_pooled
+Fire frequency,-0.2054202050140439,-0.9772138465156213,A_standardized_pooled
+Edge area,0.533570103412747,-0.3032915334385139,B_within_biome
+Small-sized patches,0.5471328194428626,-0.04896490970185207,B_within_biome
+Habitat isolation,0.3718943119122597,0.9085068990326038,B_within_biome
+Fire frequency,0.5269186307200774,-0.2832523570467977,B_within_biome
+Edge area,0.601073320098306,-0.46746011416100536,B2_within_biome_no_fire
+Small-sized patches,0.6351917131234582,-0.2128107645625907,B2_within_biome_no_fire
+Habitat isolation,0.48501788775805527,0.8580166782498261,B2_within_biome_no_fire

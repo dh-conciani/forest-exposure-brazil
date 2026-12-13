@@ -1,0 +1,37 @@
+legenda_1,mean_pct,rank_sum,rank_mean_pct,rank_rank_sum,scenario,type
+Floresta Estacional Decidual,18.412979131482874,11.0,3.0,2.5,"2024, equal weights",DSF - Deciduous Seasonal Forest
+Floresta Estacional Semidecidual,25.24525205817234,7.0,1.0,1.0,"2024, equal weights",SSF - Semideciduous Seasonal Forest
+Floresta Estacional Sempre-Verde,8.608972201369681,15.0,4.0,4.0,"2024, equal weights",ESF - Evergreen Seasonal Forest
+Floresta Ombrófila Aberta,3.51533178508457,19.0,5.0,5.0,"2024, equal weights",OOF - Open Ombrophilous Forest
+Floresta Ombrófila Densa,3.3875850031697787,21.0,6.0,6.0,"2024, equal weights",DOF - Dense Ombrophilous Forest
+Floresta Ombrófila Mista,24.88136206016749,11.0,2.0,2.5,"2024, equal weights",MOF - Mixed Ombrophilous Forest
+Floresta Estacional Decidual,9.919042519105663,10.0,3.0,2.0,"1986, equal weights",DSF - Deciduous Seasonal Forest
+Floresta Estacional Semidecidual,18.766724828990185,6.0,2.0,1.0,"1986, equal weights",SSF - Semideciduous Seasonal Forest
+Floresta Estacional Sempre-Verde,1.0542135389733895,20.0,5.0,5.5,"1986, equal weights",ESF - Evergreen Seasonal Forest
+Floresta Ombrófila Aberta,0.8382848364872582,20.0,6.0,5.5,"1986, equal weights",OOF - Open Ombrophilous Forest
+Floresta Ombrófila Densa,1.2944625747669667,17.0,4.0,4.0,"1986, equal weights",DOF - Dense Ombrophilous Forest
+Floresta Ombrófila Mista,21.63505489487778,11.0,1.0,3.0,"1986, equal weights",MOF - Mixed Ombrophilous Forest
+Floresta Estacional Decidual,10.287955797587989,8.0,2.0,2.0,"2024, without Edge area",DSF - Deciduous Seasonal Forest
+Floresta Estacional Semidecidual,14.168515946656951,5.0,1.0,1.0,"2024, without Edge area",SSF - Semideciduous Seasonal Forest
+Floresta Estacional Sempre-Verde,7.0912797728347945,11.0,4.0,4.0,"2024, without Edge area",ESF - Evergreen Seasonal Forest
+Floresta Ombrófila Aberta,2.336467783223345,13.0,5.0,5.0,"2024, without Edge area",OOF - Open Ombrophilous Forest
+Floresta Ombrófila Densa,1.9648439491546774,16.0,6.0,6.0,"2024, without Edge area",DOF - Dense Ombrophilous Forest
+Floresta Ombrófila Mista,7.959711806786397,10.0,3.0,3.0,"2024, without Edge area",MOF - Mixed Ombrophilous Forest
+Floresta Estacional Decidual,21.54526107911748,8.0,3.0,2.0,"2024, without Small-sized patches",DSF - Deciduous Seasonal Forest
+Floresta Estacional Semidecidual,27.660023912067572,6.0,1.0,1.0,"2024, without Small-sized patches",SSF - Semideciduous Seasonal Forest
+Floresta Estacional Sempre-Verde,11.159625335098587,11.0,4.0,4.0,"2024, without Small-sized patches",ESF - Evergreen Seasonal Forest
+Floresta Ombrófila Aberta,4.371748208856326,14.0,5.0,5.0,"2024, without Small-sized patches",OOF - Open Ombrophilous Forest
+Floresta Ombrófila Densa,4.201955259453512,15.0,6.0,6.0,"2024, without Small-sized patches",DOF - Dense Ombrophilous Forest
+Floresta Ombrófila Mista,27.561390699803027,9.0,2.0,3.0,"2024, without Small-sized patches",MOF - Mixed Ombrophilous Forest
+Floresta Estacional Decidual,23.24175508270969,8.0,3.0,2.0,"2024, without Habitat isolation",DSF - Deciduous Seasonal Forest
+Floresta Estacional Semidecidual,29.26576390871305,6.0,2.0,1.0,"2024, without Habitat isolation",SSF - Semideciduous Seasonal Forest
+Floresta Estacional Sempre-Verde,11.45584102311789,9.0,4.0,3.5,"2024, without Habitat isolation",ESF - Evergreen Seasonal Forest
+Floresta Ombrófila Aberta,4.57771096607559,15.0,5.0,5.0,"2024, without Habitat isolation",OOF - Open Ombrophilous Forest
+Floresta Ombrófila Densa,4.433498726545143,16.0,6.0,6.0,"2024, without Habitat isolation",DOF - Dense Ombrophilous Forest
+Floresta Ombrófila Mista,31.18899362062703,9.0,1.0,3.5,"2024, without Habitat isolation",MOF - Mixed Ombrophilous Forest
+Floresta Estacional Decidual,18.57694456651633,9.0,3.0,3.0,"2024, without Fire frequency",DSF - Deciduous Seasonal Forest
+Floresta Estacional Semidecidual,29.886704465251793,4.0,2.0,1.0,"2024, without Fire frequency",SSF - Semideciduous Seasonal Forest
+Floresta Estacional Sempre-Verde,4.72914267442746,14.0,4.0,4.0,"2024, without Fire frequency",ESF - Evergreen Seasonal Forest
+Floresta Ombrófila Aberta,2.7754001821830196,15.0,6.0,5.0,"2024, without Fire frequency",OOF - Open Ombrophilous Forest
+Floresta Ombrófila Densa,2.9500420775257816,16.0,5.0,6.0,"2024, without Fire frequency",DOF - Dense Ombrophilous Forest
+Floresta Ombrófila Mista,32.81535211345351,5.0,1.0,2.0,"2024, without Fire frequency",MOF - Mixed Ombrophilous Forest
