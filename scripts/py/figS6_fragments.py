@@ -16,7 +16,7 @@ Output: outputs/col11/tables/tableS13_fragments_size_class.csv     (11 classes, 
         outputs/col11/figures/figS6_fragments.png                   (art of Figs. 1, 3, 4)
 Usage : python3 scripts/py/figS6_fragments.py <repo_root>
 """
-import sys, math, numpy as np, pandas as pd, matplotlib
+import os, sys, math, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
@@ -135,6 +135,17 @@ for k, lab in [("pct_n_lt1", "fragments <1 ha (%)"), ("pct_F_lt1", "forest in fr
 out["share of <50 ha forest in fragments <1 ha, 2024 (%)"] = w[("pct_le50_in_lt1", Y1)]
 out["share of <50 ha forest in fragments <0.5 ha, 2024 (%)"] = w[("pct_le50_in_lt05", Y1)]
 out["native fragments 2024 holding forest (%)"] = 100 * w[("n_forest", Y1)] / w[("n_native", Y1)]
+# forest-only vs mixed fragments (lsmetrics/COL11_FOR_PAPER/04_forest_purity.py), fragments <50 ha
+pf = f"{root}/data/raw/col11/fragments/fragments_forest_purity.csv"
+if os.path.exists(pf):
+    P = pd.read_csv(pf)
+    P = P[(P.year == Y1) & (P.size_order <= 5) & (((P.level == "country") & (P.territory_id == 1)) |
+                                                  ((P.level == "biome") & P.territory_id.between(2, 7)))]
+    P["biome"] = P.territory_id.map({1: "Brazil", 2: "Amazon", 3: "Caatinga", 4: "Cerrado",
+                                     5: "Atlantic Forest", 6: "Pampa", 7: "Pantanal"})
+    g, fo = P.groupby("biome"), P[P.purity_order == 1].groupby("biome")
+    out["fragments <50 ha made only of forest, 2024 (%)"] = 100 * fo.n_fragments.sum() / g.n_fragments.sum()
+    out["forest in fragments <50 ha that lies in forest-only fragments, 2024 (%)"] = 100 * fo.forest_area_ha.sum() / g.forest_area_ha.sum()
 out.round(2).rename_axis("biome").to_csv(f"{tab}/tableS13b_fragments_summary.csv")
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 40)
 print(out.round(1).T.to_string())
