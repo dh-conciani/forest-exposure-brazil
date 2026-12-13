@@ -20,7 +20,9 @@ dá o número final usado no Supplementary Material revisado.
 | tables/tableS6a/b (rank por limiar) | Fig. S4 / Fig. S7 |
 | tables/tableS13_fragments_size_class.csv (+ S13b resumo, S13c tendências); figures/figS6_fragments.png | Table S13 / Fig. S6 |
 | figures/fig1_exposure_stacked.png | Fig. 1 (layout revisado: títulos por driver, Brasil primeiro, eixo Y 0–100 borda / 0–40 demais; paleta por driver; classes exclusivas; + _300dpi) |
-| figures/fig3_pca.png | Fig. 3 (painel único, sem Brasil, PCA padronizada) |
+| figures/fig3_pca_v7.png (`scripts/py/fig3_pca_v7.py`, 178 × 108 mm) | Fig. 3 (a: biplot, PC2 orientado com fogo = +0,98; b/c: mudança desde 1986 em DP). Substitui figures/fig3_pca.png |
+| figures/figS_pca_biomes.png + tables/tableS_pca_biomes_loadings.csv (`scripts/py/figS_pca_biomes.py`) | Fig. S5 (PCA centrada por bioma + PCA de cada bioma), numeração de 13/12/2026 (RN05) |
+| figures/fig2_maps_v2.png (`scripts/py/fig2_maps_v2.py`) | Fig. 2 (com floresta 2 km de fundo: gee/col11/fig2_maps) |
 | figures/fig4_forest_type_exposure.png | Fig. 4 (arte original, 0–100, escala própria por driver) |
 | figures/figS2_forest_1986_2024.png | Fig. S2 |
 | figures/figS4_edge_age.png | Fig. S3 |

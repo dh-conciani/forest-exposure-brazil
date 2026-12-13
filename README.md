@@ -120,7 +120,7 @@ forest-exposure-brazil/
 | `fig1_exposure_stacked` | Figure 1 (final art) | `py/fig1_exposure_stacked.py` |
 | `tableS3_trends_mannkendall_sen`, `tableS3b_trend_counts` | Table S3 (new) | 03 |
 | `tableS4_rates_scenario` | Table S4 (new) | 03 |
-| `fig3_pca` (final art), `tableS5a/b` | Figure 3, Table S8 | `py/figs_original_style.py`, 04 |
+| `fig3_pca_v7`, `tableS5a/b`; `figS_pca_biomes` | Figure 3, Table S13; Fig. S5 | `py/fig3_pca_v7.py`, `py/figS_pca_biomes.py`, 04 |
 | `figS2_correlations_raw_vs_diff`, `tableS5c` | Figure S2 | 04 |
 | `figS3_rank_sensitivity`, `tableS6a–c` | Figure S3, Table S6 (new) | 05 |
 | `tableS7_denominator_decomposition` | Table S7 (new) | 06 |
@@ -129,7 +129,7 @@ forest-exposure-brazil/
 | `figS4_edge_age`, `tableS9_edge_age_150m` | Figure S4, Table S9 (col11) | 09 |
 | `comparison/tableS10_col9_vs_col11_scenario` | Table S10 | 10 |
 
-Final Fig. 1 keeps the pixel size of the submitted figure with a revised layout (`python3 scripts/py/fig1_exposure_stacked.py .`); Final Fig. 4 (Box 1) uses the same layout as Fig. 1: white background, bold driver titles with a coloured marker and threshold, one 0–100% sequential scale per driver from `palettes.py`, rows ordered by the exposure ranking, 180 × 91 mm (full page width), fonts 8–8.5 pt (`python3 scripts/py/fig4_forest_type_exposure.py .`). Fig. 3 keeps the original art (`python3 scripts/py/figs_original_style.py .`). Driver palettes: `scripts/py/palettes.py`; scripts 02/04/07 still write their exploratory versions under the same table outputs. Supplementary numbering: see `docs/numbering_map.md`.
+Final Fig. 1 keeps the pixel size of the submitted figure with a revised layout (`python3 scripts/py/fig1_exposure_stacked.py .`); Final Fig. 4 (Box 1) uses the same layout as Fig. 1: white background, bold driver titles with a coloured marker and threshold, one 0–100% sequential scale per driver from `palettes.py`, rows ordered by the exposure ranking, 180 × 91 mm (full page width), fonts 8–8.5 pt (`python3 scripts/py/fig4_forest_type_exposure.py .`). Final Fig. 3 (`python3 scripts/py/fig3_pca_v7.py .`): (a) standardized PCA biplot of the literature-based scenario, biomes only, PC1 oriented so fragmentation loads positively and PC2 so fire loads positively (+0.98); (b, c) change since 1986, in SD of the pooled data, of the fragmentation index (mean standardized edge, patches, isolation) and of fire, on a shared y-axis. Fig. S5 (`python3 scripts/py/figS_pca_biomes.py .`): PCA centred within each biome and one PCA per biome (loadings heatmap). Fig. 2 (`python3 scripts/py/fig2_maps_v2.py . <rasters_dir>`): national 2 km maps over a 2 km forest-cover layer plus 30 m insets. Driver palettes: `scripts/py/palettes.py`; scripts 02/04/07 still write their exploratory versions under the same table outputs. Supplementary numbering: see `docs/numbering_map.md`.
 
 Figure 2 (maps) is produced from the GEE rasters in QGIS; see `gee/README.md`.
 
