@@ -176,6 +176,29 @@ def export_all(y=YEAR, drivers=DRIVERS):
     return tasks
 
 
+def forest_fraction(y=YEAR):
+    """~2 km: % of the cell covered by forest (0-100), to show forest that is not exposed."""
+    proj = ee.Projection("EPSG:4326").scale(CONFIG["national_deg"], CONFIG["national_deg"])
+    native = ee.Image(CONFIG["lulc"]).select(f"classification_{y}").projection()
+    fm = (forest(y).toFloat().setDefaultProjection(native)
+            .reduceResolution(ee.Reducer.mean(), maxPixels=65535).reproject(proj))
+    return fm.multiply(100).round().unmask(0).toUint8().rename("forest_pct")
+
+
+def export_forest(y=YEAR):
+    """One extra national raster (same grid as fig2_national_*): fig2_national_forest_<y>.tif."""
+    W, S, E, N = CONFIG["region"]
+    d = CONFIG["national_deg"]
+    t = ee.batch.Export.image.toDrive(
+        image=forest_fraction(y), description=f"fig2_national_forest_{y}",
+        folder=CONFIG["drive_folder"], fileNamePrefix=f"fig2_national_forest_{y}",
+        region=ee.Geometry.Rectangle([W, S, E, N], None, False),
+        crs="EPSG:4326", crsTransform=[d, 0, W, 0, -d, N],
+        maxPixels=1e10, fileFormat="GeoTIFF", formatOptions={"cloudOptimized": False})
+    t.start(); print("started", t.config["description"])
+    return t
+
+
 def status(tasks):
     for t in tasks:
         s = t.status()
