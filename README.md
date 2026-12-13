@@ -117,7 +117,7 @@ forest-exposure-brazil/
 
 | Output | Manuscript item | Script |
 |---|---|---|
-| `fig1_exposure_stacked` | Figure 1 (final art) | `py/figs_original_style.py` |
+| `fig1_exposure_stacked` | Figure 1 (final art) | `py/fig1_exposure_stacked.py` |
 | `tableS3_trends_mannkendall_sen`, `tableS3b_trend_counts` | Table S3 (new) | 03 |
 | `tableS4_rates_scenario` | Table S4 (new) | 03 |
 | `fig3_pca` (final art), `tableS5a/b` | Figure 3, Table S8 | `py/figs_original_style.py`, 04 |
@@ -129,7 +129,7 @@ forest-exposure-brazil/
 | `figS4_edge_age`, `tableS9_edge_age_150m` | Figure S4, Table S9 (col11) | 09 |
 | `comparison/tableS10_col9_vs_col11_scenario` | Table S10 | 10 |
 
-Final Figs. 1, 3 and 4 keep the art and pixel size of the submitted figures (`python3 scripts/py/figs_original_style.py .`); scripts 02/04/07 still write their exploratory versions under the same table outputs. Supplementary numbering: see `docs/numbering_map.md`.
+Final Fig. 1 keeps the pixel size of the submitted figure with a revised layout (`python3 scripts/py/fig1_exposure_stacked.py .`); Figs. 3 and 4 keep the original art (`python3 scripts/py/figs_original_style.py .`). Driver palettes: `scripts/py/palettes.py`; scripts 02/04/07 still write their exploratory versions under the same table outputs. Supplementary numbering: see `docs/numbering_map.md`.
 
 Figure 2 (maps) is produced from the GEE rasters in QGIS; see `gee/README.md`.
 

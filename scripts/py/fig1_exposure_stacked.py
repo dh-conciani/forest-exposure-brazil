@@ -1,14 +1,16 @@
-"""Fig. 1, layout test v3: driver strip titles above each row, print-size fonts (>=7 pt at 180 mm width),
-x labels on the bottom row only. Earlier v2: per-row y scale (edge 0-100, others 0-40), Brazil column highlighted,
-labels unified with Fig. 2, no duplicated row titles, aligned biome titles, ticks 1986/2005/2024.
-Usage: python3 scripts/py/fig1_layout_v2.py <repo_root> <outdir>"""
+"""Fig. 1 (revised): % of forest exposed to each driver, 1986-2024, by biome (MapBiomas Col. 11).
+Stacked, mutually exclusive classes; one sequential palette per driver (palettes.py), darker = more severe.
+Layout: driver titles above each row, Brazil first (grey), continuous biome columns, y scale 0-100% for
+edge area and 0-40% for the other drivers, print-size fonts (>= ~8 pt at 180 mm width).
+Usage: python3 scripts/py/fig1_exposure_stacked.py <repo_root> [outdir]"""
 import os, sys, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch, Rectangle
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from palettes import palette
-root, out = sys.argv[1], sys.argv[2]
+root = sys.argv[1]
+out = sys.argv[2] if len(sys.argv) > 2 else f"{root}/outputs/col11/figures"
 plt.rcParams.update({"font.family": "Liberation Sans", "axes.edgecolor": "#cccccc"})
 d = pd.read_csv(f"{root}/data/derived/col11/exposure_biome.csv")
 BIOMES = ["Brazil", "Amazon", "Caatinga", "Cerrado", "Atlantic Forest", "Pampa", "Pantanal"]
@@ -37,6 +39,12 @@ L, R, T, B = 0.07, 0.77, 0.935, 0.035
 STRIP = 0.032                                # space for the driver title above each row
 GAP = 0.012                                   # extra space after the Brazil column
 ncol, nrow = 7, 4; cw = (R - L - GAP) / ncol; rh = (T - B) / nrow
+YB, YT = B + 0.012, T + 0.055
+fig.add_artist(Rectangle((L + 0.001, T + 0.005), cw - 0.002, YT - T - 0.005, facecolor="#f2f2f2",
+                         edgecolor="none", zorder=-10, transform=fig.transFigure))   # Brazil title cell
+for c in range(1, len(BIOMES)):
+    xd = L + c * cw + GAP - 0.0005 if c > 1 else L + cw + GAP / 2
+    fig.add_artist(plt.Line2D([xd, xd], [YB, YT], color="#d9d9d9", linewidth=1.2, zorder=-9))
 for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
     sev = list(range(len(thr)))
     if inc: sev = sev[::-1]
@@ -44,7 +52,8 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
     for c, bm in enumerate(BIOMES):
         x0 = L + c * cw + (GAP if c > 0 else 0)
         ax = fig.add_axes([x0 + 0.004, T - (r + 1) * rh + (0.028 if r == 3 else 0.012), cw - 0.008, rh - STRIP - (0.028 if r == 3 else 0.012)])
-        if c == 0: ax.set_facecolor("#f3f3f3")
+        if c == 0: ax.set_facecolor("#f2f2f2")   # Brazil: grey only inside the panels
+        else: ax.patch.set_alpha(0)
         sub = d[(d.driver == drv) & (d.biome == bm)]
         if drv == "Fire frequency":
             w = sub.pivot(index="year", columns="threshold", values="pct_exposed")
@@ -75,10 +84,11 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
                      fontweight="bold" if c == 0 else "normal")
     # driver strip title above the row, with a rule in the driver's colour
     ytop = T - r * rh
-    fig.text(L + 0.004, ytop - 0.004, f"{tag} {drv}", fontsize=30, fontweight="bold", va="top",
-             color="#222222")
-    fig.add_artist(plt.Line2D([L + 0.004, R - 0.004], [ytop - STRIP + 0.002] * 2,
-                              color=pal[-2] if key != "patch" else "#555555", linewidth=3))
+    fig.add_artist(Rectangle((L + 0.006, ytop - 0.026), 0.006, 0.022, facecolor=pal[-2] if key != "patch" else "#555555",
+                             edgecolor="none", transform=fig.transFigure))
+    fig.text(L + 0.017, ytop - 0.004, f"{tag} {drv}", fontsize=30, fontweight="bold", va="top",
+             color="#222222", zorder=5,
+             bbox=dict(facecolor="white", edgecolor="none", pad=4))
     hand = [Patch(facecolor=colors[i], edgecolor="none") for i in range(len(thr))]
     if not inc: hand, hl = hand[::-1], labs[::-1]
     else: hl = labs
@@ -89,7 +99,7 @@ for r, (drv, key, tag, ltitle, thr, inc, labs, ymax) in enumerate(specs):
 fig.text(0.008, (T + B) / 2, "% of forests exposed to degradation driver", rotation=90,
          fontsize=30, va="center")
 os.makedirs(out, exist_ok=True)
-fig.savefig(f"{out}/fig1_exposure_stacked_v3.png", dpi=100)
-fig.savefig(f"{out}/fig1_exposure_stacked_v3_300dpi.png", dpi=300)
-fig.savefig(f"{out}/fig1_exposure_stacked_v3.pdf"); plt.close(fig)
+fig.savefig(f"{out}/fig1_exposure_stacked.png", dpi=100)
+fig.savefig(f"{out}/fig1_exposure_stacked_300dpi.png", dpi=300)
+fig.savefig(f"{out}/fig1_exposure_stacked.pdf"); plt.close(fig)
 print("ok")

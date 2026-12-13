@@ -19,14 +19,14 @@ dá o número final usado no Supplementary Material revisado.
 | tables/tableS19*_fire_annual*.csv | Table S19 |
 | tables/tableS6a/b (rank por limiar) | Fig. S4 / Fig. S7 |
 | Table S13 / Fig. S6 (fragmentos) | pendente (frente de fragmentos) |
-| figures/fig1_exposure_stacked.png | Fig. 1 (arte original, RdPu, classes exclusivas) |
+| figures/fig1_exposure_stacked.png | Fig. 1 (layout revisado: títulos por driver, Brasil primeiro, eixo Y 0–100 borda / 0–40 demais; paleta por driver; classes exclusivas; + _300dpi) |
 | figures/fig3_pca.png | Fig. 3 (painel único, sem Brasil, PCA padronizada) |
-| figures/fig4_forest_type_exposure.png | Fig. 4 (arte original, RdPu 0–100) |
+| figures/fig4_forest_type_exposure.png | Fig. 4 (arte original, 0–100, escala própria por driver) |
 | figures/figS2_forest_1986_2024.png | Fig. S2 |
 | figures/figS4_edge_age.png | Fig. S3 |
 | figures/figS3_rank_sensitivity.png | Fig. S4 |
 | figures/figS2_correlations_raw_vs_diff.png | Fig. S5 |
 | figures/figS1_flowchart.png | Fig. S1 (fluxograma, `scripts/py/figS1_flowchart.py`, 300 dpi) |
 
-Figuras 1, 3 e 4 no estilo original: `python3 scripts/py/figs_original_style.py .`
+Fig. 1: `python3 scripts/py/fig1_exposure_stacked.py .`; Figs. 3 e 4: `python3 scripts/py/figs_original_style.py .`. Paletas por driver em `scripts/py/palettes.py` (borda vermelhos, patches cinzas, isolamento roxos, fogo original).
 Fig. 2 (mapas): rasters de `gee/col11/fig2_maps/fig2_maps.py`; montagem pendente da exportação.
