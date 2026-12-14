@@ -116,14 +116,6 @@ for a in (sx, sy):
 sx.axhline(0, color="#888888", lw=0.4); sy.axvline(0, color="#888888", lw=0.4)
 sx.text(-34.6, vmax * 0.55, " gained", color=GAINC, fontsize=BN, va="center", ha="left", clip_on=False)
 sx.text(-34.6, -vmax * 0.55, " lost", color=LOSSC, fontsize=BN, va="center", ha="left", clip_on=False)
-# strip key, under the change legend: a tiny sample strip plus a plain-language note
-kx = mm_axes(103, 82, 10, 6); kx.axis("off")
-xs = np.linspace(0, 1, 50); kx.fill_between(xs, 0, 0.9 * np.exp(-((xs - 0.45) / 0.18) ** 2), color=GAINC, alpha=0.75, lw=0)
-kx.fill_between(xs, 0, -0.5 * np.exp(-((xs - 0.6) / 0.15) ** 2), color=LOSSC, alpha=0.75, lw=0)
-kx.axhline(0, color="#888888", lw=0.4); kx.set_ylim(-1, 1); kx.set_xlim(0, 1)
-mm_text(115, 88, "Side strips", fontsize=LGT, va="top")
-mm_text(115, 84.5, f"Fragments gained (red) and\nlost (blue), summed in 1°\nbands of longitude (below)\nand latitude (right); peak\n≈ {vmax:.0f} thousand per band",
-        fontsize=BN + 0.4, va="top", color="#333333", linespacing=1.15)
 print(f"strip peak {vmax:.1f} thousand fragments per 1 deg band")
 title(1, 153, "c) Forest fragments change, 1986–2024")
 hand = [Patch(facecolor=COL[i], edgecolor="#999999", lw=0.3) for i in range(8, 1, -1) if i != 4]
