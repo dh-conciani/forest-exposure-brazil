@@ -213,14 +213,20 @@ def fragment_density(y):
              .unmask(0).toFloat().rename(f"n_{y}"))
 
 
-def export_fragments(y0=1986, y1=YEAR):
-    """fig_fragments_density_<y0>_<y1>.tif: bands n_<y0>, n_<y1> (fragments per 2 km cell), same grid as Fig. 2."""
+def export_fragments(y0=1986, y1=YEAR, agg=5):
+    """fig_fragments_density_<y0>_<y1>[_<agg>x].tif: bands n_<y0>, n_<y1> (fragments per cell).
+    agg=1 keeps the 2 km grid of Fig. 2 (~15 MB); agg=5 sums 5 x 5 cells into a ~10 km grid (< 1 MB),
+    which is enough for a national hotspot map and small enough to download through the Drive connector."""
     W, S, E, N = CONFIG["region"]
-    d = CONFIG["national_deg"]
+    d = CONFIG["national_deg"] * agg
     img = ee.Image.cat([fragment_density(y0), fragment_density(y1)])
+    if agg > 1:
+        img = img.reduceResolution(ee.Reducer.sum(), maxPixels=65535).reproject(
+            ee.Projection("EPSG:4326").scale(d, d))
+    name = f"fig_fragments_density_{y0}_{y1}" + (f"_{agg}x" if agg > 1 else "")
     t = ee.batch.Export.image.toDrive(
-        image=img, description=f"fig_fragments_density_{y0}_{y1}",
-        folder=CONFIG["drive_folder"], fileNamePrefix=f"fig_fragments_density_{y0}_{y1}",
+        image=img.toFloat(), description=name,
+        folder=CONFIG["drive_folder"], fileNamePrefix=name,
         region=ee.Geometry.Rectangle([W, S, E, N], None, False),
         crs="EPSG:4326", crsTransform=[d, 0, W, 0, -d, N],
         maxPixels=1e10, fileFormat="GeoTIFF", formatOptions={"cloudOptimized": False})
