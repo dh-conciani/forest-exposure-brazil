@@ -51,7 +51,16 @@ print(f"cells with fragments: {occ.sum()}, gained >5: {(d[occ] > 5).mean():.1%};
 fig = plt.figure(figsize=(190 * MM, 105 * MM), dpi=300)
 ax = fig.add_axes([0.0, 0.02, 0.56, 0.9]); ax.axis("off")
 ext = [T2.c, T2.c + w * T2.a, T2.f + h * T2.e, T2.f]   # 0.09 deg cells
-ax.imshow(cls, cmap=ListedColormap(COL), norm=BoundaryNorm(np.arange(-0.5, 9.5), 9), extent=ext,
+# forest underneath (as Fig. 2): 2 km forest cover, muted green, opacity by % forest
+UNEXPOSED = "#b9cfa9"
+with rasterio.open(os.path.join(indir, "fig2_national_forest_2024.tif")) as r:
+    fp = r.read(1).astype(float); fb = r.bounds
+base = np.zeros(fp.shape + (4,)); base[..., :3] = matplotlib.colors.to_rgb(UNEXPOSED)
+base[..., 3] = np.where(fp > 0, 0.08 + 0.42 * fp / 100.0, 0)
+ax.imshow(base, extent=[fb.left, fb.right, fb.bottom, fb.top], interpolation="nearest", zorder=0.9)
+cmap = ListedColormap(COL); rgba = cmap(BoundaryNorm(np.arange(-0.5, 9.5), 9)(cls))
+rgba[..., 3] = np.where(np.isin(cls, [0, 1, 4]), 0, 1)       # little change / no fragments: forest layer shows
+ax.imshow(rgba, zorder=1, extent=ext,
           interpolation="nearest")
 bs = bio[::10, ::10]; ebs = [T2.c, T2.c + W * T2.a, T2.f + H * T2.e, T2.f]
 for code in range(1, 7):
@@ -66,8 +75,10 @@ for k, (x, y) in NAMES.items():
             path_effects=[pe.withStroke(linewidth=1.8, foreground="white")])
 fig.text(0.012, 0.965, "a) Change in the number of fragments, 1986–2024", fontsize=8.5,
          fontweight="bold", va="top")
-hand = [Patch(facecolor=COL[i], edgecolor="#999999", lw=0.3) for i in range(8, 0, -1)]
-ax.legend(hand, LAB[8:1:-1] + ["no forest fragments"], title="Fragments per cell", title_fontsize=6.8, loc="lower left", bbox_to_anchor=(0.0, 0.02), frameon=False, fontsize=6.5,
+hand = [Patch(facecolor=COL[i], edgecolor="#999999", lw=0.3) for i in range(8, 1, -1) if i != 4]
+hand.insert(4, Patch(facecolor=UNEXPOSED, alpha=0.6, edgecolor="#999999", lw=0.3))
+ax.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gained 5–20", "stable forest (−5 to +5)",
+                 "lost 5–20", "lost >20"], title="Fragments per cell", title_fontsize=6.8, loc="lower left", bbox_to_anchor=(0.0, 0.02), frameon=False, fontsize=6.5,
           handlelength=1.3, handleheight=1.0, labelspacing=0.3, borderaxespad=0)
 
 # --- b, c: per-biome change (forest fragments, Table S13b) --------------------------------------
