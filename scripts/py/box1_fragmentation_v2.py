@@ -87,7 +87,7 @@ NAMES = {"Amazon": (-63, -4), "Caatinga": (-40.5, -8), "Cerrado": (-48, -13.5), 
 for k, (x, y) in NAMES.items():
     ax.text(x, y, k, fontsize=BN, style="italic", ha="center", va="center", color="#222222", linespacing=0.9,
             path_effects=[pe.withStroke(linewidth=1.8, foreground="white")], zorder=3)
-title(1, 153, "c) Change, 1986–2024")
+title(1, 153, "c) Forest fragments change, 1986–2024")
 hand = [Patch(facecolor=COL[i], edgecolor="#999999", lw=0.3) for i in range(8, 1, -1) if i != 4]
 hand.insert(4, Patch(facecolor=UNEXPOSED, alpha=0.6, edgecolor="#999999", lw=0.3))
 lg = fig.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gained 5–20", "stable (−5 to +5)",
@@ -96,9 +96,9 @@ lg = fig.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gain
                 handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lg._legend_box.align = "left"
 # ---------------------------------------------------------------- a, b) fragment density 1986 and 2024 (row 1)
-DB = [1e-6, 1, 3, 6, 15, 30, 60, 120]                         # fragments per cell; ~septiles of cells with >=1 fragment
-DCOL = [None, None] + [matplotlib.colors.to_hex(c) for c in matplotlib.colormaps["viridis_r"](np.linspace(0.0, 0.95, 7))]
-DLAB = ["<1", "1–3", "3–6", "6–15", "15–30", "30–60", "60–120", "≥120"]
+DB = [1e-6, 1, 5, 15, 30, 60, 120, 200, 300]                  # fragments per cell; ceiling raised to >=300 (max ~400)
+DCOL = [None, None] + [matplotlib.colors.to_hex(c) for c in matplotlib.colormaps["viridis_r"](np.linspace(0.0, 1.0, 8))]
+DLAB = ["<1", "1–5", "5–15", "15–30", "30–60", "60–120", "120–200", "200–300", "≥300"]
 for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     dx = mm_axes(1 + k * 50, 158, 48, 45); dx.axis("off")
     c = np.digitize(nn, DB)                                  # 0: <0.5 (no fragment), 1..6
@@ -111,9 +111,9 @@ for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
                         origin="upper", zorder=2)
     dx.set_xlim(-74.1, -34.6); dx.set_ylim(-34.0, 5.4); dx.set_aspect("equal")
     tot = nn.sum()
-    title(1 + k * 50, FH - 1 - Y0, f"{'ab'[k]}) {yr}")
-    mm_text(3.4 + k * 50, FH - 7.5 - Y0, f"Brazil: {tot / 1e6:.2f} million fragments", fontsize=NOTE, color="#333333", va="top")
-lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(7, 0, -1)], DLAB[:0:-1],
+    title(1 + k * 50, FH - 1 - Y0, f"{'ab'[k]}) Forest fragments –\n{yr}")   # two lines: one line overruns the 50 mm column at 12.5 pt
+    mm_text(3.4 + k * 50, FH - 13 - Y0, f"Brazil: {tot / 1e6:.2f} million fragments", fontsize=NOTE, color="#333333", va="top")
+lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(8, 0, -1)], DLAB[:0:-1],
                  title="Fragments per cell\n(~100 km²)", title_fontsize=LGT, loc="upper left", bbox_to_anchor=(103 / FW, (205 + Y0) / FH),
                  frameon=False, fontsize=LG, handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lgd._legend_box.align = "left"
