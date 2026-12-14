@@ -94,16 +94,16 @@ mm_text(100, 84, f"Cells gaining >50 fragments\n({(d[occ] > 50).mean():.0%} of c
 # ---------------------------------------------------------------- b, c) paired bars per biome (linear)
 t = pd.read_csv(f"{root}/outputs/col11/tables/tableS13b_fragments_summary.csv").set_index("biome")
 order = ["Atlantic Forest", "Cerrado", "Amazon", "Pampa", "Caatinga", "Pantanal"]
-PAN = [("b) Number of forest fragments (thousand)", "forest fragments 1986 (thousand)",
-        "forest fragments 2024 (thousand)", lambda v: f"{v:+,.0f}k" if abs(v) >= 10 else f"{v:+,.1f}k", 1),
+PAN = [("b) Number of forest fragments (million)", "forest fragments 1986 (thousand)",
+        "forest fragments 2024 (thousand)", lambda v: f"{v:+.2f}M" if abs(v) >= 0.01 else f"{v:+.3f}M", 1000),
        ("c) Mean forest area per fragment (ha)", "mean forest per fragment 1986 (ha)",
         "mean forest per fragment 2024 (ha)", lambda v: f"{v:+,.0f} ha", 1)]
 BH = 0.36
-for i, (ttl, c0, c1, fmt, _) in enumerate(PAN):
+for i, (ttl, c0, c1, fmt, div) in enumerate(PAN):
     x0 = 21 if i == 0 else 95
     bx = mm_axes(x0, 7, 46 if i == 0 else 51, 42)
     y = np.arange(len(order))[::-1]
-    v0 = t.loc[order, c0].values; v1 = t.loc[order, c1].values
+    v0 = t.loc[order, c0].values / div; v1 = t.loc[order, c1].values / div
     xmax = max(v0.max(), v1.max())
     for yy, bm, a0, a1 in zip(y, order, v0, v1):
         bx.barh(yy + BH / 2, a0, height=BH, color=BC[bm], alpha=0.35, lw=0)
@@ -117,14 +117,15 @@ for i, (ttl, c0, c1, fmt, _) in enumerate(PAN):
     bx.set_xlim(0, xmax * (1.42 if i == 0 else 1.75)); bx.set_ylim(-0.6, len(order) - 0.4)
     bx.set_xticks([v for v in matplotlib.ticker.MaxNLocator(5 if i == 0 else 3, steps=[1, 2, 5, 10]).tick_values(0, xmax) if v <= xmax * 1.05])
     bx.spines["bottom"].set_bounds(0, xmax * 1.05)
-    bx.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    bx.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _, i=i: f"{v:,.1f}" if i == 0 else f"{v:,.0f}"))
     bx.tick_params(axis="x", labelsize=7, width=0.5, length=2); bx.tick_params(axis="y", length=0)
     for s_ in ("top", "right"): bx.spines[s_].set_visible(False)
     bx.grid(axis="x", color="#e8e8e8", lw=0.4); bx.set_axisbelow(True)
     mm_text(x0 - 20, 57, ttl, fontsize=8.5, fontweight="bold", va="top")
     b0, b1 = t.loc["Brazil", c0], t.loc["Brazil", c1]
-    unit = "k" if i == 0 else " ha"
-    mm_text(x0 - 20, 52.5, f"Brazil: {b0:,.0f}{unit} (1986) → {b1:,.0f}{unit} (2024); {fmt(b1 - b0)} "
+    b0, b1 = b0 / div, b1 / div
+    bf = (lambda v: f"{v:.2f}M") if i == 0 else (lambda v: f"{v:,.0f} ha")
+    mm_text(x0 - 20, 52.5, f"Brazil: {bf(b0)} (1986) → {bf(b1)} (2024); {fmt(b1 - b0)} "
             f"({100 * (b1 / b0 - 1):+.0f}%)", fontsize=7, color="#333333", va="top")
 fig.legend([Patch(facecolor="#555555", alpha=0.35, lw=0), Patch(facecolor="#555555", lw=0)], ["1986", "2024"],
            loc="lower right", bbox_to_anchor=(1 - 1 / FW, 60 / FH), ncol=2, frameon=False, fontsize=7,
