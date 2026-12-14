@@ -1,12 +1,12 @@
-"""Box 2 (draft): where fragmentation grew, 1986-2024.
-a) Map of the change in the number of fragments containing forest (>= 0.5 ha, as Table S4) per ~10 km cell
-   (0.09 deg, 5 x 5 cells of the Fig. 2 grid), from lsmetrics/COL11_FOR_PAPER/05_grid_density.py
-   (results/fragments_forest_grid10km.csv; each fragment adds 1 in total, split among the cells it covers by area,
-   so the cells sum to the Brazil totals: 1,613,438 in 1986 and 2,283,012 in 2024).
-b) Number of fragments containing forest per biome, 1986 vs 2024 (paired bars), absolute and % change (Table S4 / S13b, >= 0.5 ha).
-c) Mean forest area per fragment, 1986 vs 2024 (paired bars), absolute and % change.
-Layout (150 x 156 mm, inside the Box at 100%): a, b) fragments per ~10 km cell in 1986 and 2024 (cells with <1 fragment white); c) change 1986-2024. Fonts as Figs. 2-3.
-Usage: python3 scripts/py/box2_fragmentation_hotspots.py <repo_root> <fragments_forest_grid10km.csv> <fig2_rasters_dir> [outdir]"""
+"""Box 1, Figure 1: fragmentation of Brazil's forests, 1986-2024 (150 x 156 mm, inside the Box at 100%).
+Fragments containing forest (>= 0.5 ha, as Table S4) per 0.09 deg (~10 km, ~100 km2) cell, from
+lsmetrics/COL11_FOR_PAPER/05_grid_density.py (data/raw/col11/fragments/fragments_forest_grid10km.csv); each fragment
+counts once, split among the cells it covers by area, so the cells sum to the Brazil totals (1,613,438 in 1986;
+2,283,012 in 2024).
+a, b) fragments per cell in 1986 and 2024 (cividis, cells with <1 fragment left white);
+c) change 1986-2024 (classes as in the text), with the 2 km forest layer of Fig. 3 where the change is within +-5.
+Fonts as Figs. 2-3 (titles 12.5 pt bold with a marker, legends 7.5 pt, biome names 6.3 pt).
+Usage: python3 scripts/py/box1_fragmentation_v2.py <repo_root> <fragments_forest_grid10km.csv> <fig2_rasters_dir> [outdir]"""
 import os, sys, numpy as np, pandas as pd, rasterio, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
