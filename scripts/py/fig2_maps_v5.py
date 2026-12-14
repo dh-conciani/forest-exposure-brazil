@@ -125,12 +125,24 @@ for drv, (tag, title, ltitle, labs, sev_first) in P.items():
                                        color="#666666", lw=0.9, zorder=3))
     # legend (right of the map), most severe on top, plus the inset's unexposed forest
     order = list(range(len(labs)))[::-1] if not sev_first else list(range(len(labs)))
-    hand = [Patch(facecolor=cols[i], edgecolor="none") for i in order] + [Patch(facecolor=UNEXPOSED, alpha=0.6, edgecolor="none")]
-    hl = [labs[i] for i in order] + (["forest not\nexposed"] if HAS_FOREST else ["forest not\nexposed (30 m)"])
-    lg = fig.legend(hand, hl, title=ltitle, loc="upper left", bbox_to_anchor=(cx0 + 0.34, top - 0.045),
-                    frameon=False, fontsize=18, title_fontsize=19, handlelength=1.5, handleheight=1.1,
-                    labelspacing=0.25)
-    lg._legend_box.align = "left"
+    # continuous legend: swatches stacked without gaps, thin outline, labels beside each class
+    lx, ly = cx0 + 0.345, top - 0.05                        # figure fraction, top-left of the legend block
+    sw, sh = 0.42 / FW, 0.30 / FH                           # swatch size (in -> fraction)
+    fig.text(lx, ly, ltitle, fontsize=19, va="top", ha="left", color="#222222", linespacing=1.0)
+    y0 = ly - 0.62 / FH                                     # below the two-line title
+    for k, i in enumerate(order):
+        yb = y0 - (k + 1) * sh
+        fig.add_artist(Rectangle((lx, yb), sw, sh, facecolor=cols[i], edgecolor="none", transform=fig.transFigure))
+        fig.text(lx + sw + 0.12 / FW, yb + sh / 2, labs[i], fontsize=17, va="center", ha="left", color="#222222")
+    yb_end = y0 - len(order) * sh
+    fig.add_artist(Rectangle((lx, yb_end), sw, len(order) * sh, facecolor="none", edgecolor="#777777", lw=0.8,
+                             transform=fig.transFigure))
+    # forest not exposed: separate swatch below the bar
+    yf = yb_end - 0.18 / FH - sh
+    fig.add_artist(Rectangle((lx, yf), sw, sh, facecolor=UNEXPOSED, alpha=0.6, edgecolor="#777777", lw=0.8,
+                             transform=fig.transFigure))
+    fig.text(lx + sw + 0.12 / FW, yf + sh / 2, "forest not exposed" if HAS_FOREST else "forest not exposed (30 m)",
+             fontsize=17, va="center", ha="left", color="#222222")
 fig.text(0.5, 0.004, ("National maps (2 km cells): colour = most frequent exposure class, opacity = share of the cell's forest exposed; "
                       "green underneath = forest cover in the cell, opacity = % forest.") if HAS_FOREST else
          "National maps: 2 km cells coloured by the most frequent class; opacity increases with the share of the cell's forest exposed.",
