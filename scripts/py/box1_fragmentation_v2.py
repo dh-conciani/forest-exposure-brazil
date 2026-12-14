@@ -176,7 +176,8 @@ if os.path.isdir(zdir):
         u, inv, cnt = np.unique(ids[v], return_inverse=True, return_counts=True)
         hasf = np.bincount(inv, weights=np.isin(nat[v], [3, 5, 6, 49])) > 0
         keep = hasf & (cnt >= 6)                                   # >= 0.5 ha (30 m pixels ~ 900 m2), as Table S4
-        col = np.array(shades)[rng.integers(0, len(shades), len(u))]
+        hsv = np.column_stack([rng.random(len(u)), rng.uniform(0.55, 0.9, len(u)), rng.uniform(0.6, 0.92, len(u))])
+        col = matplotlib.colors.hsv_to_rgb(hsv)                  # one random colour per fragment ID
         img = np.ones(ids.shape + (3,)); pix = np.where(keep[inv][:, None], col[inv], 1.0)
         img[v] = pix
         zx = mm_axes(103 + k * 24, 66, 22, 22)
