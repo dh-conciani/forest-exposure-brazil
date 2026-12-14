@@ -92,13 +92,13 @@ mm_text(100, 84, f"Cells gaining >50 fragments\n({(d[occ] > 50).mean():.0%} of c
         linespacing=1.15)
 
 # ---------------------------------------------------------------- a, b) fragment density 1986 and 2024 (row 1)
-DB = [0.5, 10, 25, 50, 100, 200]                             # fragments per cell
-DCOL = ["#edf8b1", "#c7e9b4", "#7fcdbb", "#41b6c4", "#1d91c0", "#225ea8", "#0c2c84"]
-DLAB = ["<10", "10–25", "25–50", "50–100", "100–200", ">200"]
+DB = [0.5, 2, 8, 20, 45, 90, 160]                            # fragments per cell; ~sextiles of both years pooled
+DCOL = [None, "#f0f9e8", "#ccebc5", "#a8ddb5", "#7bccc4", "#4eb3d3", "#2b8cbe", "#0868ac"]   # GnBu, softer top
+DLAB = ["0.5–2", "2–8", "8–20", "20–45", "45–90", "90–160", ">160"]
 for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     dx = mm_axes(2 + k * 49, 155.5, 46, 46); dx.axis("off")
     c = np.digitize(nn, DB)                                  # 0: <0.5 (no fragment), 1..6
-    rgba = ListedColormap(DCOL)(c)
+    rgba = ListedColormap(["#ffffff"] + DCOL[1:])(c)
     rgba[..., 3] = np.where(c > 0, 1, 0)
     dx.imshow(base, extent=[fb.left, fb.right, fb.bottom, fb.top], interpolation="nearest", zorder=0.9, alpha=0)
     dx.imshow(rgba, extent=ext, interpolation="nearest", zorder=1)
@@ -109,7 +109,7 @@ for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     tot = nn.sum()
     mm_text(1 + k * 49, FH - 2, f"{'ab'[k]}) Fragments per cell, {yr}", fontsize=8.5, fontweight="bold", va="top")
     mm_text(1 + k * 49, FH - 7, f"Brazil: {tot / 1e6:.2f} million", fontsize=7, color="#333333", va="top")
-lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(5, -1, -1)], DLAB[::-1],
+lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(6, -1, -1)], DLAB[::-1],
                  title="Fragments\nper cell", title_fontsize=8, loc="upper left", bbox_to_anchor=(103 / FW, 200 / FH),
                  frameon=False, fontsize=7.5, handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lgd._legend_box.align = "left"
