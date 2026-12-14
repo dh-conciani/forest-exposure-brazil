@@ -5,6 +5,7 @@ counts once, split among the cells it covers by area, so the cells sum to the Br
 2,283,012 in 2024).
 a, b) fragments per cell in 1986 and 2024 (viridis, 1-5 ... >=300; cells with <1 fragment, i.e. a share of a large continuous fragment, pale green);
 c) change 1986-2024 (classes as in the text), with the 2 km forest layer of Fig. 3 where the change is within +-5;
+   d) 30 m detail of the 0.45 deg window with the largest gain (central Maranhao; one colour per fragment);
    marginal strips sum the fragments gained and lost per ~1 deg band of longitude and latitude; scale bar and north arrow as Fig. 3.
 Fonts as Figs. 2-3 (titles 12.5 pt bold with a marker, legends 7.5 pt, biome names 6.3 pt).
 Usage: python3 scripts/py/box1_fragmentation_v2.py <repo_root> <fragments_forest_grid10km.csv> <fig2_rasters_dir> [outdir]"""
@@ -156,6 +157,37 @@ for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     tot = nn.sum()
     mm_text(3.4 + k * 50, FH - 8 - Y0, f"{'ab'[k]}) {yr}", fontsize=10, fontweight="bold", va="top", color="#222222")
     mm_text(3.4 + k * 50, FH - 12.6 - Y0, f"Brazil: {tot / 1e6:.2f} million fragments", fontsize=NOTE, color="#333333", va="top")
+# ---------------------------------------------------------------- d) 30 m zoom on the largest gain (right column)
+# 0.45 x 0.45 deg window (5 x 5 cells) with the largest gain in fragments containing forest (central Maranhao);
+# fragment IDs and native classes clipped at 30 m by lsmetrics/COL11_FOR_PAPER/06_zoom_clip.sh
+ZW, ZN, ZE, ZS = -44.958, -4.392, -44.508, -4.842
+zdir = os.path.join(root, "data/raw/col11/fragments/zoom")
+if os.path.isdir(zdir):
+    ax.add_patch(Rectangle((ZW - 0.5, ZS - 0.5), ZE - ZW + 1, ZN - ZS + 1, fill=False, edgecolor="black", lw=0.8, zorder=4))
+    ax.text(ZE + 0.9, ZN + 0.4, "d", fontsize=7.5, fontweight="bold", ha="left", va="bottom", zorder=4,
+            path_effects=[pe.withStroke(linewidth=1.8, foreground="white")])
+    title(103, 101, "d) 30 m detail")
+    rng = np.random.default_rng(7)
+    shades = [matplotlib.colors.to_rgb(c) for c in ("#1f6f5c", "#2a9d6e", "#5bbf6a", "#9ad26a", "#3f8f8a", "#7cc49a")]
+    for k, yr in enumerate((1986, 2024)):
+        ids = rasterio.open(f"{zdir}/fragment_raw_id_{yr}_zoom.tif").read(1)
+        nat = rasterio.open(f"{zdir}/native_{yr}_zoom.tif").read(1)
+        v = ids > 0
+        u, inv, cnt = np.unique(ids[v], return_inverse=True, return_counts=True)
+        hasf = np.bincount(inv, weights=np.isin(nat[v], [3, 5, 6, 49])) > 0
+        keep = hasf & (cnt >= 6)                                   # >= 0.5 ha (30 m pixels ~ 900 m2), as Table S4
+        col = np.array(shades)[rng.integers(0, len(shades), len(u))]
+        img = np.ones(ids.shape + (3,)); pix = np.where(keep[inv][:, None], col[inv], 1.0)
+        img[v] = pix
+        zx = mm_axes(103 + k * 24, 66, 22, 22)
+        zx.imshow(img, interpolation="nearest"); zx.set_xticks([]); zx.set_yticks([])
+        for sp in zx.spines.values(): sp.set_linewidth(0.6); sp.set_color("#222222")
+        mm_text(103 + k * 24, 94, f"{yr}", fontsize=LG, fontweight="bold", va="top")
+        mm_text(103 + k * 24, 90.6, f"{keep.sum():,} fragments", fontsize=BN + 0.4, va="top", color="#333333")
+    dk50 = 10 / (111.32 * np.cos(np.radians(4.6))) / (ZE - ZW) * 22      # 10 km in mm
+    fig.add_artist(matplotlib.lines.Line2D([103 / FW, (103 + dk50) / FW], [(63.6 + Y0) / FH] * 2, color="black", lw=1.25,
+                                           solid_capstyle="butt"))
+    mm_text(103 + dk50 + 1, 63.6, "10 km", fontsize=6.2, va="center")
 title(1, FH - 1 - Y0, "Forest fragments per cell, 1986 and 2024")
 lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(8, -1, -1)], DLAB[::-1],
                  title="Fragments per cell\n(~100 km²)", title_fontsize=LGT, loc="upper left", bbox_to_anchor=(103 / FW, (205 + Y0) / FH),
