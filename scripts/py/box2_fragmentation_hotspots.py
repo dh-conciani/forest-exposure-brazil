@@ -3,9 +3,9 @@ a) Map of the change in the number of fragments containing forest (>= 0.5 ha, as
    (0.09 deg, 5 x 5 cells of the Fig. 2 grid), from lsmetrics/COL11_FOR_PAPER/05_grid_density.py
    (results/fragments_forest_grid10km.csv; each fragment adds 1 in total, split among the cells it covers by area,
    so the cells sum to the Brazil totals: 1,613,438 in 1986 and 2,283,012 in 2024).
-b) Number of fragments containing forest per biome, 1986 vs 2024 (log axis), with % change (Table S4 / S13b, >= 0.5 ha).
-c) Mean forest area per fragment, 1986 vs 2024 (log axis), with % change.
-Print size 190 x 105 mm.
+b) Number of fragments containing forest per biome, 1986 vs 2024 (paired bars), absolute and % change (Table S4 / S13b, >= 0.5 ha).
+c) Mean forest area per fragment, 1986 vs 2024 (paired bars), absolute and % change.
+Print size 190 x 188 mm: map on top, paired bars (1986 light, 2024 dark; linear axis) below.
 Usage: python3 scripts/py/box2_fragmentation_hotspots.py <repo_root> <fragments_forest_grid10km.csv> <fig2_rasters_dir> [outdir]"""
 import os, sys, numpy as np, pandas as pd, rasterio, matplotlib
 matplotlib.use("Agg")
@@ -48,8 +48,15 @@ gain = d[d > 0].sum()
 print(f"cells with fragments: {occ.sum()}, gained >5: {(d[occ] > 5).mean():.1%}; cells gaining >50 hold "
       f"{d[d > 50].sum() / gain:.1%} of the gross gain ({(d[occ] > 50).mean():.1%} of cells)")
 
-fig = plt.figure(figsize=(190 * MM, 105 * MM), dpi=300)
-ax = fig.add_axes([0.0, 0.02, 0.56, 0.9]); ax.axis("off")
+FW, FH = 190, 188                                            # mm (PECON double column)
+fig = plt.figure(figsize=(FW * MM, FH * MM), dpi=300)
+def mm_axes(x, y, w, h):                                      # position in mm from bottom-left
+    return fig.add_axes([x / FW, y / FH, w / FW, h / FH])
+def mm_text(x, y, s, **k):
+    return fig.text(x / FW, y / FH, s, **k)
+
+# ---------------------------------------------------------------- a) map (top)
+ax = mm_axes(0, 72, 126, 108); ax.axis("off")
 ext = [T2.c, T2.c + w * T2.a, T2.f + h * T2.e, T2.f]   # 0.09 deg cells
 # forest underneath (as Fig. 2): 2 km forest cover, muted green, opacity by % forest
 UNEXPOSED = "#b9cfa9"
@@ -60,66 +67,72 @@ base[..., 3] = np.where(fp > 0, 0.08 + 0.42 * fp / 100.0, 0)
 ax.imshow(base, extent=[fb.left, fb.right, fb.bottom, fb.top], interpolation="nearest", zorder=0.9)
 cmap = ListedColormap(COL); rgba = cmap(BoundaryNorm(np.arange(-0.5, 9.5), 9)(cls))
 rgba[..., 3] = np.where(np.isin(cls, [0, 1, 4]), 0, 1)       # little change / no fragments: forest layer shows
-ax.imshow(rgba, zorder=1, extent=ext,
-          interpolation="nearest")
+ax.imshow(rgba, zorder=1, extent=ext, interpolation="nearest")
 bs = bio[::10, ::10]; ebs = [T2.c, T2.c + W * T2.a, T2.f + H * T2.e, T2.f]
 for code in range(1, 7):
-    cs = ax.contour((bs == code).astype(float), levels=[0.5], colors="#222222", linewidths=0.45, extent=ebs,
-                    origin="upper")
-    cs.set_path_effects([pe.Stroke(linewidth=1.4, foreground="white"), pe.Normal()])
+    cs = ax.contour((bs == code).astype(float), levels=[0.5], colors="#222222", linewidths=0.5, extent=ebs,
+                    origin="upper", zorder=2)
+    cs.set_path_effects([pe.Stroke(linewidth=1.6, foreground="white"), pe.Normal()])
 ax.set_xlim(-74.1, -34.6); ax.set_ylim(-34.0, 5.4); ax.set_aspect("equal")
 NAMES = {"Amazon": (-63, -4), "Caatinga": (-40.5, -8), "Cerrado": (-48, -13.5), "Pantanal": (-60.5, -19),
          "Atlantic\nForest": (-44.5, -21.5), "Pampa": (-55, -31.5)}
 for k, (x, y) in NAMES.items():
-    ax.text(x, y, k, fontsize=6.5, style="italic", ha="center", va="center", color="#222222", linespacing=0.9,
-            path_effects=[pe.withStroke(linewidth=1.8, foreground="white")])
-fig.text(0.012, 0.965, "a) Change in the number of fragments, 1986–2024", fontsize=8.5,
-         fontweight="bold", va="top")
+    ax.text(x, y, k, fontsize=7, style="italic", ha="center", va="center", color="#222222", linespacing=0.9,
+            path_effects=[pe.withStroke(linewidth=1.8, foreground="white")], zorder=3)
+mm_text(2, FH - 3, "a) Change in the number of forest fragments per ~10 km cell, 1986–2024", fontsize=9,
+        fontweight="bold", va="top")
 hand = [Patch(facecolor=COL[i], edgecolor="#999999", lw=0.3) for i in range(8, 1, -1) if i != 4]
 hand.insert(4, Patch(facecolor=UNEXPOSED, alpha=0.6, edgecolor="#999999", lw=0.3))
-ax.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gained 5–20", "stable forest (−5 to +5)",
-                 "lost 5–20", "lost >20"], title="Fragments per cell", title_fontsize=6.8, loc="lower left", bbox_to_anchor=(0.0, 0.02), frameon=False, fontsize=6.5,
-          handlelength=1.3, handleheight=1.0, labelspacing=0.3, borderaxespad=0)
+lg = fig.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gained 5–20", "stable (−5 to +5)",
+                       "lost 5–20", "lost >20"], title="Fragments\nper cell", title_fontsize=7.5,
+                loc="upper left", bbox_to_anchor=(130 / FW, 150 / FH), frameon=False, fontsize=7,
+                handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
+lg._legend_box.align = "left"
+mm_text(130, 96, f"Cells gaining >50 fragments\n({(d[occ] > 50).mean():.0%} of cells with forest)\nhold "
+        f"{d[d > 50].sum() / gain:.0%} of all fragments gained.", fontsize=7, color="#333333", va="top",
+        linespacing=1.15)
 
-# --- b, c: 1986 vs 2024 per biome, absolute values (log axis) with % change (Table S13b) ------------
+# ---------------------------------------------------------------- b, c) paired bars per biome (linear)
 t = pd.read_csv(f"{root}/outputs/col11/tables/tableS13b_fragments_summary.csv").set_index("biome")
-order = ["Brazil", "Atlantic Forest", "Cerrado", "Amazon", "Pampa", "Caatinga", "Pantanal"]
-PAN = [("b) Number of\nfragments", "forest fragments 1986 (thousand)", "forest fragments 2024 (thousand)",
-        lambda v: f"{v:,.0f}k" if v >= 10 else f"{v:.1f}k", (0.4, 4000), [1, 10, 100, 1000], ["1k", "10k", "100k", "1M"]),
-       ("c) Mean forest area\nper fragment", "mean forest per fragment 1986 (ha)", "mean forest per fragment 2024 (ha)",
-        lambda v: f"{v:,.0f} ha", (12, 8000), [10, 100, 1000], ["10", "100", "1,000"])]
-y = np.arange(len(order))[::-1]
-for i, (ttl, c0, c1, fmt, xl, xt, xtl) in enumerate(PAN):
-    bx = fig.add_axes([0.655 + i * 0.19, 0.16, 0.1, 0.7])
-    for yy, bm in zip(y, order):
-        v0, v1 = t.loc[bm, c0], t.loc[bm, c1]; col = BC[bm]
-        bx.annotate("", xy=(v1, yy), xytext=(v0, yy),
-                    arrowprops=dict(arrowstyle="-|>", color=col, lw=1.2, mutation_scale=7, shrinkA=2.5, shrinkB=2.5))
-        bx.plot(v0, yy, "o", ms=3.6, mfc="white", mec=col, mew=0.9, zorder=3)
-        bx.plot(v1, yy, "o", ms=3.6, mfc=col, mec=col, zorder=3)
-        pct = t.loc[bm, "change (%)"] if i == 0 else 100 * (v1 / v0 - 1)
-        bx.text(1.03, yy, f"{fmt(v1)}\n({pct:+.0f}%)", va="center", ha="left", fontsize=6, color="#222222",
-                transform=bx.get_yaxis_transform(), linespacing=0.95,
-                fontweight="bold" if bm == "Brazil" else "normal")
-    bx.set_xscale("log"); bx.set_xlim(*xl)
-    bx.set_xticks(xt); bx.set_xticklabels(xtl, fontsize=5.8); bx.minorticks_off()
-    bx.set_xlabel("fragments (log scale)" if i == 0 else "ha (log scale)", fontsize=6, labelpad=2)
-    bx.set_ylim(-0.6, len(order) - 0.4); bx.set_yticks(y if i == 0 else [])
-    if i == 0:
-        bx.set_yticklabels([o.replace("Atlantic Forest", "Atlantic\nForest") for o in order], fontsize=7, linespacing=0.9)
-        for tl, bm in zip(bx.get_yticklabels(), order):
-            tl.set_color(BC[bm]); tl.set_fontweight("bold" if bm == "Brazil" else "normal")
-    for s_ in ("top", "right", "left"): bx.spines[s_].set_visible(False)
-    bx.tick_params(width=0.5, length=2, axis="x"); bx.tick_params(axis="y", length=0)
-    bx.grid(axis="x", color="#e5e5e5", lw=0.4); bx.set_axisbelow(True)
-    fig.text(0.655 + i * 0.19 - (0.07 if i == 0 else 0), 0.965, ttl, fontsize=8, fontweight="bold", va="top")
-from matplotlib.lines import Line2D
-fig.legend([Line2D([], [], marker="o", ls="", mfc="white", mec="#444444", ms=3.6),
-            Line2D([], [], marker="o", ls="", mfc="#444444", mec="#444444", ms=3.6)], ["1986", "2024"],
-           loc="upper left", bbox_to_anchor=(0.645, 0.885), ncol=2, frameon=False, fontsize=6.5, handletextpad=0.2,
-           columnspacing=1.0)
-fig.text(0.6, 0.004, "Fragments containing forest ≥0.5 ha (Table S4).\n"
-         "a) fragments gained or lost per ~10 km cell.", fontsize=5.8, color="#555555", linespacing=1.05, va="bottom")
+order = ["Atlantic Forest", "Cerrado", "Amazon", "Pampa", "Caatinga", "Pantanal"]
+PAN = [("b) Number of forest fragments (thousands)", "forest fragments 1986 (thousand)",
+        "forest fragments 2024 (thousand)", lambda v: f"{v:+,.0f}k" if abs(v) >= 10 else f"{v:+,.1f}k", 1),
+       ("c) Mean forest area per fragment (ha)", "mean forest per fragment 1986 (ha)",
+        "mean forest per fragment 2024 (ha)", lambda v: f"{v:+,.0f} ha", 1)]
+BH = 0.36
+for i, (ttl, c0, c1, fmt, _) in enumerate(PAN):
+    x0 = 24 if i == 0 else 120
+    bx = mm_axes(x0, 9, 62 if i == 0 else 64, 50)
+    y = np.arange(len(order))[::-1]
+    v0 = t.loc[order, c0].values; v1 = t.loc[order, c1].values
+    xmax = max(v0.max(), v1.max())
+    for yy, bm, a0, a1 in zip(y, order, v0, v1):
+        bx.barh(yy + BH / 2, a0, height=BH, color=BC[bm], alpha=0.35, lw=0)
+        bx.barh(yy - BH / 2, a1, height=BH, color=BC[bm], lw=0)
+        pct = t.loc[bm, "change (%)"] if i == 0 else 100 * (a1 / a0 - 1)
+        bx.text(max(a0, a1) + xmax * 0.025, yy, f"{fmt(a1 - a0)} ({pct:+.0f}%)", va="center", ha="left",
+                fontsize=6.8, color="#222222")
+    bx.set_yticks(y); bx.set_yticklabels([o.replace("Atlantic Forest", "Atlantic Forest") for o in order], fontsize=7.5)
+    for tl, bm in zip(bx.get_yticklabels(), order):
+        tl.set_color(BC[bm])
+    bx.set_xlim(0, xmax * (1.32 if i == 0 else 1.5)); bx.set_ylim(-0.6, len(order) - 0.4)
+    bx.set_xticks([v for v in matplotlib.ticker.MaxNLocator(5, steps=[1, 2, 5, 10]).tick_values(0, xmax) if v <= xmax * 1.05])
+    bx.spines["bottom"].set_bounds(0, xmax * 1.05)
+    bx.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    bx.tick_params(axis="x", labelsize=7, width=0.5, length=2); bx.tick_params(axis="y", length=0)
+    for s_ in ("top", "right"): bx.spines[s_].set_visible(False)
+    bx.grid(axis="x", color="#e8e8e8", lw=0.4); bx.set_axisbelow(True)
+    mm_text(x0 - 22, 66, ttl, fontsize=9, fontweight="bold", va="top")
+    b0, b1 = t.loc["Brazil", c0], t.loc["Brazil", c1]
+    unit = "k" if i == 0 else " ha"
+    mm_text(x0 - 22, 61.5, f"Brazil: {b0:,.0f}{unit} (1986) → {b1:,.0f}{unit} (2024); {fmt(b1 - b0)} "
+            f"({100 * (b1 / b0 - 1):+.0f}%)", fontsize=7, color="#333333", va="top")
+fig.legend([Patch(facecolor="#555555", alpha=0.35, lw=0), Patch(facecolor="#555555", lw=0)], ["1986", "2024"],
+           loc="lower right", bbox_to_anchor=(1 - 2 / FW, 66 / FH), ncol=2, frameon=False, fontsize=7,
+           handlelength=1.4, columnspacing=1.2, borderaxespad=0)
+mm_text(2, 1.5, "Fragments of native vegetation containing forest, ≥0.5 ha (Table S4). In a), each fragment counts "
+        "once, split among the cells it covers; green = forest with little change in fragment number.",
+        fontsize=6.3, color="#555555")
 os.makedirs(out, exist_ok=True)
 fig.savefig(f"{out}/box2_fragmentation_hotspots.png", dpi=300)
 fig.savefig(f"{out}/box2_fragmentation_hotspots.pdf")
