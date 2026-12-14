@@ -96,15 +96,13 @@ lg = fig.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gain
                 handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lg._legend_box.align = "left"
 # ---------------------------------------------------------------- a, b) fragment density 1986 and 2024 (row 1)
-DB = [1e-6, 1, 10, 25, 50, 100, 200]                         # fragments per cell; <1 = only part of a fragment (split by area); max 399
-_cv = matplotlib.colormaps["cividis_r"](np.linspace(0.02, 0.92, 7))[:, :3]
-_w = np.array([0.15, 0.3, 0.45, 0.62, 0.8, 0.93, 1.0])[:, None]   # low classes faded toward white (no loud yellow)
-DCOL = [None] + [matplotlib.colors.to_hex(c) for c in (1 - _w) * 1.0 + _w * _cv]   # cividis: no biome hue
-DLAB = ["<1", "1–10", "10–25", "25–50", "50–100", "100–200", "≥200"]
+DB = [1e-6, 1, 3, 6, 15, 30, 60, 120]                         # fragments per cell; ~septiles of cells with >=1 fragment
+DCOL = [None, None] + [matplotlib.colors.to_hex(c) for c in matplotlib.colormaps["viridis_r"](np.linspace(0.0, 0.95, 7))]
+DLAB = ["<1", "1–3", "3–6", "6–15", "15–30", "30–60", "60–120", "≥120"]
 for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     dx = mm_axes(1 + k * 50, 158, 48, 45); dx.axis("off")
     c = np.digitize(nn, DB)                                  # 0: <0.5 (no fragment), 1..6
-    rgba = ListedColormap(["#ffffff"] + DCOL[1:])(c)
+    rgba = ListedColormap(["#ffffff", "#ffffff"] + DCOL[2:])(c)
     rgba[..., 3] = np.where(c > 1, 1, 0)                     # cells with <1 fragment left white
     dx.imshow(base, extent=[fb.left, fb.right, fb.bottom, fb.top], interpolation="nearest", zorder=0.9, alpha=0)
     dx.imshow(rgba, extent=ext, interpolation="nearest", zorder=1)
@@ -115,7 +113,7 @@ for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     tot = nn.sum()
     title(1 + k * 50, FH - 1 - Y0, f"{'ab'[k]}) {yr}")
     mm_text(3.4 + k * 50, FH - 7.5 - Y0, f"Brazil: {tot / 1e6:.2f} million fragments", fontsize=NOTE, color="#333333", va="top")
-lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(6, 0, -1)], DLAB[:0:-1],
+lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(7, 0, -1)], DLAB[:0:-1],
                  title="Fragments per cell\n(~100 km²)", title_fontsize=LGT, loc="upper left", bbox_to_anchor=(103 / FW, (205 + Y0) / FH),
                  frameon=False, fontsize=LG, handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lgd._legend_box.align = "left"
