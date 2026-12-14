@@ -56,7 +56,7 @@ def mm_text(x, y, s, **k):
     return fig.text(x / FW, y / FH, s, **k)
 
 # ---------------------------------------------------------------- a) map (top)
-ax = mm_axes(-2, 62, 101, 88); ax.axis("off")
+ax = mm_axes(1, 64, 98, 86); ax.axis("off")
 ext = [T2.c, T2.c + w * T2.a, T2.f + h * T2.e, T2.f]   # 0.09 deg cells
 # forest underneath (as Fig. 2): 2 km forest cover, muted green, opacity by % forest
 UNEXPOSED = "#b9cfa9"
@@ -79,24 +79,26 @@ NAMES = {"Amazon": (-63, -4), "Caatinga": (-40.5, -8), "Cerrado": (-48, -13.5), 
 for k, (x, y) in NAMES.items():
     ax.text(x, y, k, fontsize=7, style="italic", ha="center", va="center", color="#222222", linespacing=0.9,
             path_effects=[pe.withStroke(linewidth=1.8, foreground="white")], zorder=3)
-mm_text(1, 153, "c) Change in the number of forest fragments per ~10 km cell, 1986–2024", fontsize=8.5,
+mm_text(1, 152.5, "c) Change in the number of fragments per cell, 1986–2024", fontsize=8.5,
         fontweight="bold", va="top")
 hand = [Patch(facecolor=COL[i], edgecolor="#999999", lw=0.3) for i in range(8, 1, -1) if i != 4]
 hand.insert(4, Patch(facecolor=UNEXPOSED, alpha=0.6, edgecolor="#999999", lw=0.3))
 lg = fig.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gained 5–20", "stable (−5 to +5)",
                        "lost 5–20", "lost >20"], title="Fragments\nper cell", title_fontsize=8,
-                loc="upper left", bbox_to_anchor=(100 / FW, 134 / FH), frameon=False, fontsize=7.5,
+                loc="upper left", bbox_to_anchor=(103 / FW, 140 / FH), frameon=False, fontsize=7.5,
                 handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lg._legend_box.align = "left"
-mm_text(100, 84, f"Cells gaining >50 fragments\n({(d[occ] > 50).mean():.0%} of cells with forest) hold\n" f"{d[d > 50].sum() / gain:.0%} of all fragments gained.", fontsize=7, color="#333333", va="top",
+mm_text(103, 88, f"Cells gaining >50 fragments\n({(d[occ] > 50).mean():.0%} of cells with forest) hold\n" f"{d[d > 50].sum() / gain:.0%} of all fragments gained.", fontsize=7, color="#333333", va="top",
         linespacing=1.15)
 
 # ---------------------------------------------------------------- a, b) fragment density 1986 and 2024 (row 1)
-DB = [0.5, 2, 8, 20, 45, 90, 160]                            # fragments per cell; ~sextiles of both years pooled
-DCOL = [None, "#f0f9e8", "#ccebc5", "#a8ddb5", "#7bccc4", "#4eb3d3", "#2b8cbe", "#0868ac"]   # GnBu, softer top
-DLAB = ["0.5–2", "2–8", "8–20", "20–45", "45–90", "90–160", ">160"]
+DB = [0.5, 10, 25, 50, 100, 200]                             # fragments per cell (max in any cell ~400)
+_cv = matplotlib.colormaps["cividis_r"](np.linspace(0.05, 0.92, 6))[:, :3]
+_w = np.array([0.25, 0.45, 0.65, 0.82, 0.95, 1.0])[:, None]   # low classes faded toward white (no loud yellow)
+DCOL = [None] + [matplotlib.colors.to_hex(c) for c in (1 - _w) * 1.0 + _w * _cv]   # cividis: no biome hue
+DLAB = ["0.5–10", "10–25", "25–50", "50–100", "100–200", "200–400"]
 for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
-    dx = mm_axes(2 + k * 49, 155.5, 46, 46); dx.axis("off")
+    dx = mm_axes(1 + k * 50, 157, 48, 47); dx.axis("off")
     c = np.digitize(nn, DB)                                  # 0: <0.5 (no fragment), 1..6
     rgba = ListedColormap(["#ffffff"] + DCOL[1:])(c)
     rgba[..., 3] = np.where(c > 0, 1, 0)
@@ -107,13 +109,14 @@ for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
                         origin="upper", zorder=2)
     dx.set_xlim(-74.1, -34.6); dx.set_ylim(-34.0, 5.4); dx.set_aspect("equal")
     tot = nn.sum()
-    mm_text(1 + k * 49, FH - 2, f"{'ab'[k]}) Fragments per cell, {yr}", fontsize=8.5, fontweight="bold", va="top")
-    mm_text(1 + k * 49, FH - 7, f"Brazil: {tot / 1e6:.2f} million", fontsize=7, color="#333333", va="top")
-lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(6, -1, -1)], DLAB[::-1],
-                 title="Fragments\nper cell", title_fontsize=8, loc="upper left", bbox_to_anchor=(103 / FW, 200 / FH),
+    mm_text(1 + k * 50, FH - 2, f"{'ab'[k]}) Fragments per cell, {yr}", fontsize=8.5, fontweight="bold", va="top")
+    mm_text(1 + k * 50, FH - 6.5, f"Brazil: {tot / 1e6:.2f} million", fontsize=7, color="#333333", va="top")
+lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(5, -1, -1)], DLAB[::-1],
+                 title="Fragments\nper cell", title_fontsize=8, loc="upper left", bbox_to_anchor=(103 / FW, 202 / FH),
                  frameon=False, fontsize=7.5, handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lgd._legend_box.align = "left"
-fig.add_artist(matplotlib.lines.Line2D([0.01, 0.99], [154.5 / FH, 154.5 / FH], color="#cccccc", lw=0.5))
+for yy in (155.5, 63):
+    fig.add_artist(matplotlib.lines.Line2D([1 / FW, 149 / FW], [yy / FH, yy / FH], color="#cccccc", lw=0.5))
 
 # ---------------------------------------------------------------- b, c) paired bars per biome (linear)
 t = pd.read_csv(f"{root}/outputs/col11/tables/tableS13b_fragments_summary.csv").set_index("biome")
@@ -124,8 +127,8 @@ PAN = [("d) Number of forest fragments (million)", "forest fragments 1986 (thous
         "mean forest per fragment 2024 (ha)", lambda v: f"{v:+,.0f} ha", 1)]
 BH = 0.36
 for i, (ttl, c0, c1, fmt, div) in enumerate(PAN):
-    x0 = 21 if i == 0 else 95
-    bx = mm_axes(x0, 7, 46 if i == 0 else 51, 42)
+    x0 = 21 if i == 0 else 98
+    bx = mm_axes(x0, 7, 47 if i == 0 else 49, 41)
     y = np.arange(len(order))[::-1]
     v0 = t.loc[order, c0].values / div; v1 = t.loc[order, c1].values / div
     xmax = max(v0.max(), v1.max())
@@ -145,14 +148,14 @@ for i, (ttl, c0, c1, fmt, div) in enumerate(PAN):
     bx.tick_params(axis="x", labelsize=7, width=0.5, length=2); bx.tick_params(axis="y", length=0)
     for s_ in ("top", "right"): bx.spines[s_].set_visible(False)
     bx.grid(axis="x", color="#e8e8e8", lw=0.4); bx.set_axisbelow(True)
-    mm_text(x0 - 20, 57, ttl, fontsize=8.5, fontweight="bold", va="top")
+    mm_text(x0 - 20, 60, ttl, fontsize=8.5, fontweight="bold", va="top")
     b0, b1 = t.loc["Brazil", c0], t.loc["Brazil", c1]
     b0, b1 = b0 / div, b1 / div
     bf = (lambda v: f"{v:.2f}M") if i == 0 else (lambda v: f"{v:,.0f} ha")
-    mm_text(x0 - 20, 52.5, f"Brazil: {bf(b0)} (1986) → {bf(b1)} (2024); {fmt(b1 - b0)} "
+    mm_text(x0 - 20, 55.5, f"Brazil: {bf(b0)} (1986) → {bf(b1)} (2024); {fmt(b1 - b0)} "
             f"({100 * (b1 / b0 - 1):+.0f}%)", fontsize=7, color="#333333", va="top")
 fig.legend([Patch(facecolor="#555555", alpha=0.35, lw=0), Patch(facecolor="#555555", lw=0)], ["1986", "2024"],
-           loc="lower right", bbox_to_anchor=(1 - 1 / FW, 60 / FH), ncol=2, frameon=False, fontsize=7,
+           loc="lower right", bbox_to_anchor=(1 - 1 / FW, 65 / FH), ncol=2, frameon=False, fontsize=7,
            handlelength=1.4, columnspacing=1.2, borderaxespad=0)
 os.makedirs(out, exist_ok=True)
 fig.savefig(f"{out}/box1_fragmentation_v2.png", dpi=300)
