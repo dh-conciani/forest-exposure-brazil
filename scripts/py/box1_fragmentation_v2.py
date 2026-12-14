@@ -134,14 +134,17 @@ lg = fig.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gain
                 handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lg._legend_box.align = "left"
 # ---------------------------------------------------------------- a, b) fragment density 1986 and 2024 (row 1)
+# forest cells on the 0.09 deg grid: mean 2024 forest cover of the 5 x 5 cells of 2 km >= 20% (1986 uses the same mask)
+_fp = np.nan_to_num(fp[:h, :w]); forest_cell = _fp.reshape(h // AGG, AGG, w // AGG, AGG).mean(axis=(1, 3)) >= 20
 DB = [1e-6, 1, 5, 15, 30, 60, 120, 200, 300]                  # fragments per cell; ceiling raised to >=300 (max ~400)
 DCOL = [None, "#dfe8d3"] + [matplotlib.colors.to_hex(c) for c in matplotlib.colormaps["viridis_r"](np.linspace(0.0, 1.0, 8))]
 DLAB = ["<1 (part of a\nlarge fragment)", "1–5", "5–15", "15–30", "30–60", "60–120", "120–200", "200–300", "≥300"]
 for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     dx = mm_axes(1 + k * 50, 158, 48, 45); dx.axis("off")
     c = np.digitize(nn, DB)
+    c[(c == 1) & ~forest_cell] = 0          # <1 shown only where the cell is forest (>= 20% cover, 2 km layer of Fig. 3)
     if yr == 1986:   # the CSV rounds shares to 4 decimals: cells of the >2 million km2 Amazon fragment of 1986 read 0.0000;
-        c[(nn == 0) & (n1 > 0)] = 1   # cells with fragments in 2024 had forest in 1986 (interim; 05_grid_density now keeps 8 decimals)                                  # 0: <0.5 (no fragment), 1..6
+        c[(nn == 0) & (n1 > 0) & forest_cell] = 1   # cells with fragments in 2024 had forest in 1986 (interim; 05_grid_density now keeps 8 decimals)                                  # 0: <0.5 (no fragment), 1..6
     rgba = ListedColormap(["#ffffff"] + DCOL[1:])(c)
     rgba[..., 3] = np.where(c > 0, 1, 0)                     # <1: share of a large continuous fragment (pale green)
     dx.imshow(base, extent=[fb.left, fb.right, fb.bottom, fb.top], interpolation="nearest", zorder=0.9, alpha=0)
