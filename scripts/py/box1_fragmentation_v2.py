@@ -3,8 +3,9 @@ Fragments containing forest (>= 0.5 ha, as Table S4) per 0.09 deg (~10 km, ~100 
 lsmetrics/COL11_FOR_PAPER/05_grid_density.py (data/raw/col11/fragments/fragments_forest_grid10km.csv); each fragment
 counts once, split among the cells it covers by area, so the cells sum to the Brazil totals (1,613,438 in 1986;
 2,283,012 in 2024).
-a, b) fragments per cell in 1986 and 2024 (cividis, cells with <1 fragment left white);
-c) change 1986-2024 (classes as in the text), with the 2 km forest layer of Fig. 3 where the change is within +-5.
+a, b) fragments per cell in 1986 and 2024 (viridis, 1-5 ... >=300; cells with <1 fragment left white);
+c) change 1986-2024 (classes as in the text), with the 2 km forest layer of Fig. 3 where the change is within +-5;
+   marginal strips sum the fragments gained and lost per ~1 deg band of longitude and latitude; scale bar and north arrow as Fig. 3.
 Fonts as Figs. 2-3 (titles 12.5 pt bold with a marker, legends 7.5 pt, biome names 6.3 pt).
 Usage: python3 scripts/py/box1_fragmentation_v2.py <repo_root> <fragments_forest_grid10km.csv> <fig2_rasters_dir> [outdir]"""
 import os, sys, numpy as np, pandas as pd, rasterio, matplotlib
@@ -64,7 +65,7 @@ def title(x, y, s):
     mm_text(x + 2.4, y, s, fontsize=TT, fontweight="bold", va="top", color="#222222")
 
 # ---------------------------------------------------------------- a) map (top)
-ax = mm_axes(1, 64, 98, 83); ax.axis("off")
+ax = mm_axes(1, 71, 98, 76); ax.axis("off")              # map c, room left below and right for the marginal strips
 ext = [T2.c, T2.c + w * T2.a, T2.f + h * T2.e, T2.f]   # 0.09 deg cells
 # forest underneath (as Fig. 2): 2 km forest cover, muted green, opacity by % forest
 UNEXPOSED = "#b9cfa9"
@@ -87,6 +88,35 @@ NAMES = {"Amazon": (-63, -4), "Caatinga": (-40.5, -8), "Cerrado": (-48, -13.5), 
 for k, (x, y) in NAMES.items():
     ax.text(x, y, k, fontsize=BN, style="italic", ha="center", va="center", color="#222222", linespacing=0.9,
             path_effects=[pe.withStroke(linewidth=1.8, foreground="white")], zorder=3)
+# scale bar (500 km at 25 deg S) and north arrow, as Fig. 3 (sizes x 0.416, the print scale of Fig. 3)
+dk = 500 / (111.32 * np.cos(np.radians(25)))
+ax.plot([-72.5, -72.5 + dk], [-31.5, -31.5], color="black", lw=1.25, solid_capstyle="butt")
+for xx in (-72.5, -72.5 + dk): ax.plot([xx, xx], [-31.9, -31.1], color="black", lw=0.62)
+ax.text(-72.5 + dk / 2, -30.8, "500 km", ha="center", va="bottom", fontsize=6.2)
+ax.annotate("N", xy=(-71.0, -24.0), xytext=(-71.0, -27.6), ha="center", fontsize=6.7, fontweight="bold",
+            arrowprops=dict(arrowstyle="-|>", color="black", lw=0.62, mutation_scale=7.5))
+# marginal strips: fragments gained (up/right) and lost (down/left) summed by ~1 deg band of longitude / latitude
+GAINC, LOSSC = "#d7301f", "#3b6ea8"
+gp, lp = np.where(d > 0, d, 0), np.where(d < 0, -d, 0)
+lon = T2.c + (np.arange(gp.shape[1]) + 0.5) * T2.a * AGG; lat = T2.f + (np.arange(gp.shape[0]) + 0.5) * T2.e * AGG
+sm = lambda v: np.convolve(v, np.ones(11) / 11, mode="same") / 1e3        # 11 cells ~ 1 deg; thousands
+gx, lx, gy, ly = sm(gp.sum(0)), sm(lp.sum(0)), sm(gp.sum(1)), sm(lp.sum(1))
+vmax = max(gx.max(), lx.max(), gy.max(), ly.max()) * 1.05
+pos = ax.get_position(); fw_, fh_ = fig.get_size_inches()
+side = min(pos.width * fw_, pos.height * fh_)                             # the map is square (equal aspect)
+mx0 = pos.x0 + (pos.width - side / fw_) / 2; mw = side / fw_
+sx = fig.add_axes([mx0, (63 + Y0) / FH, mw, 7 / FH])                       # longitude strip under the map
+sx.fill_between(lon, 0, gx, color=GAINC, alpha=0.75, lw=0); sx.fill_between(lon, 0, -lx, color=LOSSC, alpha=0.75, lw=0)
+sx.set_xlim(-74.1, -34.6); sx.set_ylim(-vmax, vmax)
+sy = fig.add_axes([mx0 + mw + 0.8 / FW, pos.y0, 7 / FW, pos.height])        # latitude strip right of the map
+sy.fill_betweenx(lat, 0, gy, color=GAINC, alpha=0.75, lw=0); sy.fill_betweenx(lat, 0, -ly, color=LOSSC, alpha=0.75, lw=0)
+sy.set_ylim(-34.0, 5.4); sy.set_xlim(-vmax, vmax)
+for a in (sx, sy):
+    a.axis("off")
+sx.axhline(0, color="#888888", lw=0.4); sy.axvline(0, color="#888888", lw=0.4)
+sx.text(-34.6, vmax * 0.55, " gained", color=GAINC, fontsize=BN, va="center", ha="left", clip_on=False)
+sx.text(-34.6, -vmax * 0.55, " lost", color=LOSSC, fontsize=BN, va="center", ha="left", clip_on=False)
+print(f"strip peak {vmax:.1f} thousand fragments per 1 deg band")
 title(1, 153, "c) Forest fragments change, 1986–2024")
 hand = [Patch(facecolor=COL[i], edgecolor="#999999", lw=0.3) for i in range(8, 1, -1) if i != 4]
 hand.insert(4, Patch(facecolor=UNEXPOSED, alpha=0.6, edgecolor="#999999", lw=0.3))
