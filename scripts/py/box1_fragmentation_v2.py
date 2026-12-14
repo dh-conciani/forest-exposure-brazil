@@ -114,8 +114,8 @@ sy.set_ylim(-34.0, 5.4); sy.set_xlim(-vmax, vmax)
 for a in (sx, sy):
     a.axis("off")
 sx.axhline(0, color="#888888", lw=0.4); sy.axvline(0, color="#888888", lw=0.4)
-sx.text(-34.6, vmax * 0.55, " gained", color=GAINC, fontsize=BN, va="center", ha="left", clip_on=False)
-sx.text(-34.6, -vmax * 0.55, " lost", color=LOSSC, fontsize=BN, va="center", ha="left", clip_on=False)
+sx.text(-73.8, vmax * 0.25, "gained", color=GAINC, fontsize=BN, va="bottom", ha="left")
+sx.text(-73.8, -vmax * 0.25, "lost", color=LOSSC, fontsize=BN, va="top", ha="left")
 print(f"strip peak {vmax:.1f} thousand fragments per 1 deg band")
 title(1, 153, "c) Forest fragments change, 1986–2024")
 hand = [Patch(facecolor=COL[i], edgecolor="#999999", lw=0.3) for i in range(8, 1, -1) if i != 4]
@@ -129,7 +129,9 @@ lg._legend_box.align = "left"
 # forest cells on the 0.09 deg grid: mean 2024 forest cover of the 5 x 5 cells of 2 km >= 20% (1986 uses the same mask)
 _fp = np.nan_to_num(fp[:h, :w]); forest_cell = _fp.reshape(h // AGG, AGG, w // AGG, AGG).mean(axis=(1, 3)) >= 20
 DB = [1e-6, 1, 5, 15, 30, 60, 120, 200, 300]                  # fragments per cell; ceiling raised to >=300 (max ~400)
-DCOL = [None, "#dfe8d3"] + [matplotlib.colors.to_hex(c) for c in matplotlib.colormaps["viridis_r"](np.linspace(0.0, 1.0, 8))]
+_vc = matplotlib.colormaps["viridis_r"](np.linspace(0.06, 1.0, 8))[:, :3]
+_vw = np.array([0.45, 0.7, 0.9, 1, 1, 1, 1, 1])[:, None]                    # soften the lowest classes toward white
+DCOL = [None, "#dfe8d3"] + [matplotlib.colors.to_hex(c) for c in (1 - _vw) + _vw * _vc]
 DLAB = ["<1 (part of a\nlarge fragment)", "1–5", "5–15", "15–30", "30–60", "60–120", "120–200", "200–300", "≥300"]
 for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     dx = mm_axes(1 + k * 50, 158, 48, 45); dx.axis("off")
@@ -152,8 +154,9 @@ for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     dx.annotate("N", xy=(-71.0, -21.0), xytext=(-71.0, -27.0), ha="center", fontsize=6.7, fontweight="bold",
                 arrowprops=dict(arrowstyle="-|>", color="black", lw=0.62, mutation_scale=7.5))
     tot = nn.sum()
-    title(1 + k * 50, FH - 1 - Y0, f"{'ab'[k]}) Forest fragments –\n{yr}")   # two lines: one line overruns the 50 mm column at 12.5 pt
-    mm_text(3.4 + k * 50, FH - 13 - Y0, f"Brazil: {tot / 1e6:.2f} million fragments", fontsize=NOTE, color="#333333", va="top")
+    mm_text(3.4 + k * 50, FH - 8 - Y0, f"{'ab'[k]}) {yr}", fontsize=10, fontweight="bold", va="top", color="#222222")
+    mm_text(3.4 + k * 50, FH - 12.6 - Y0, f"Brazil: {tot / 1e6:.2f} million fragments", fontsize=NOTE, color="#333333", va="top")
+title(1, FH - 1 - Y0, "Forest fragments per cell, 1986 and 2024")
 lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(8, -1, -1)], DLAB[::-1],
                  title="Fragments per cell\n(~100 km²)", title_fontsize=LGT, loc="upper left", bbox_to_anchor=(103 / FW, (205 + Y0) / FH),
                  frameon=False, fontsize=LG, handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
