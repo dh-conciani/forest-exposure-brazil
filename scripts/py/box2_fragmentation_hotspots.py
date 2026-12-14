@@ -15,7 +15,6 @@ from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.patches import Patch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from palettes import BIOME_COLORS as BC, MM
-from regions import draw_regions
 root, grid_csv, indir = sys.argv[1:4]
 out = sys.argv[4] if len(sys.argv) > 4 else f"{root}/outputs/col11/figures"
 plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 7.5, "axes.linewidth": 0.5})
@@ -75,8 +74,7 @@ for code in range(1, 7):
                     origin="upper", zorder=2)
     cs.set_path_effects([pe.Stroke(linewidth=1.6, foreground="white"), pe.Normal()])
 ax.set_xlim(-74.1, -34.6); ax.set_ylim(-34.0, 5.4); ax.set_aspect("equal")
-draw_regions(ax, root, bio, T2, fs=7, lw=0.9)          # MATOPIBA (Cerrado part of MA/TO/PI/BA) and Arc (schematic)
-NAMES = {"Amazon": (-63, -4), "Caatinga": (-40.5, -8), "Cerrado": (-50.5, -15.5), "Pantanal": (-60.5, -19),
+NAMES = {"Amazon": (-63, -4), "Caatinga": (-40.5, -8), "Cerrado": (-48, -13.5), "Pantanal": (-60.5, -19),
          "Atlantic\nForest": (-44.5, -21.5), "Pampa": (-55, -31.5)}
 for k, (x, y) in NAMES.items():
     ax.text(x, y, k, fontsize=7, style="italic", ha="center", va="center", color="#222222", linespacing=0.9,

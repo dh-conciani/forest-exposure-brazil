@@ -13,8 +13,6 @@ from matplotlib.patches import ConnectionPatch, Rectangle, Patch
 import matplotlib.patheffects as pe
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from palettes import palette
-from regions import draw_regions
-from rasterio.transform import from_bounds
 root, indir = sys.argv[1], sys.argv[2]
 out = sys.argv[3] if len(sys.argv) > 3 else f"{root}/outputs/col11/figures"
 plt.rcParams.update({"font.family": "Liberation Sans"})
@@ -92,9 +90,6 @@ for drv, (tag, title, ltitle, labs, sev_first) in P.items():
                     fontstyle="italic", linespacing=0.9,
                     bbox=dict(facecolor="white", alpha=0.6, edgecolor="none", pad=1))
         labelled = True
-        # frontier regions discussed in the text (MATOPIBA; Arc of Deforestation, schematic)
-        draw_regions(ax, root, bio, from_bounds(b.left, b.bottom, b.right, b.top, bio.shape[1], bio.shape[0]),
-                     fs=15, lw=2.0, label_pos={"MATOPIBA": (-40.6, -3.4), "Arc": (-61.0, -14.6)})
     # inset over the Atlantic (lower right of the map)
     ins = os.path.join(indir, f"fig2_inset_{drv}_2024.tif")
     iax = fig.add_axes([cx0 + 0.343, cy0 + 0.03, 0.148, 0.148 * FW / FH / 1.28], zorder=5)
