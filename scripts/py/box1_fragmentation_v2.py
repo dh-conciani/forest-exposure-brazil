@@ -3,7 +3,7 @@ Fragments containing forest (>= 0.5 ha, as Table S4) per 0.09 deg (~10 km, ~100 
 lsmetrics/COL11_FOR_PAPER/05_grid_density.py (data/raw/col11/fragments/fragments_forest_grid10km.csv); each fragment
 counts once, split among the cells it covers by area, so the cells sum to the Brazil totals (1,613,438 in 1986;
 2,283,012 in 2024).
-a, b) fragments per cell in 1986 and 2024 (viridis, 1-5 ... >=300; cells with <1 fragment left white);
+a, b) fragments per cell in 1986 and 2024 (viridis, 1-5 ... >=300; cells with <1 fragment, i.e. a share of a large continuous fragment, pale green);
 c) change 1986-2024 (classes as in the text), with the 2 km forest layer of Fig. 3 where the change is within +-5;
    marginal strips sum the fragments gained and lost per ~1 deg band of longitude and latitude; scale bar and north arrow as Fig. 3.
 Fonts as Figs. 2-3 (titles 12.5 pt bold with a marker, legends 7.5 pt, biome names 6.3 pt).
@@ -127,13 +127,15 @@ lg = fig.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gain
 lg._legend_box.align = "left"
 # ---------------------------------------------------------------- a, b) fragment density 1986 and 2024 (row 1)
 DB = [1e-6, 1, 5, 15, 30, 60, 120, 200, 300]                  # fragments per cell; ceiling raised to >=300 (max ~400)
-DCOL = [None, None] + [matplotlib.colors.to_hex(c) for c in matplotlib.colormaps["viridis_r"](np.linspace(0.0, 1.0, 8))]
-DLAB = ["<1", "1–5", "5–15", "15–30", "30–60", "60–120", "120–200", "200–300", "≥300"]
+DCOL = [None, "#dfe8d3"] + [matplotlib.colors.to_hex(c) for c in matplotlib.colormaps["viridis_r"](np.linspace(0.0, 1.0, 8))]
+DLAB = ["<1 (part of a\nlarge fragment)", "1–5", "5–15", "15–30", "30–60", "60–120", "120–200", "200–300", "≥300"]
 for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     dx = mm_axes(1 + k * 50, 158, 48, 45); dx.axis("off")
-    c = np.digitize(nn, DB)                                  # 0: <0.5 (no fragment), 1..6
-    rgba = ListedColormap(["#ffffff", "#ffffff"] + DCOL[2:])(c)
-    rgba[..., 3] = np.where(c > 1, 1, 0)                     # cells with <1 fragment left white
+    c = np.digitize(nn, DB)
+    if yr == 1986:   # the CSV rounds shares to 4 decimals: cells of the >2 million km2 Amazon fragment of 1986 read 0.0000;
+        c[(nn == 0) & (n1 > 0)] = 1   # cells with fragments in 2024 had forest in 1986 (interim; 05_grid_density now keeps 8 decimals)                                  # 0: <0.5 (no fragment), 1..6
+    rgba = ListedColormap(["#ffffff"] + DCOL[1:])(c)
+    rgba[..., 3] = np.where(c > 0, 1, 0)                     # <1: share of a large continuous fragment (pale green)
     dx.imshow(base, extent=[fb.left, fb.right, fb.bottom, fb.top], interpolation="nearest", zorder=0.9, alpha=0)
     dx.imshow(rgba, extent=ext, interpolation="nearest", zorder=1)
     for code in range(1, 7):
@@ -143,7 +145,7 @@ for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
     tot = nn.sum()
     title(1 + k * 50, FH - 1 - Y0, f"{'ab'[k]}) Forest fragments –\n{yr}")   # two lines: one line overruns the 50 mm column at 12.5 pt
     mm_text(3.4 + k * 50, FH - 13 - Y0, f"Brazil: {tot / 1e6:.2f} million fragments", fontsize=NOTE, color="#333333", va="top")
-lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(8, 0, -1)], DLAB[:0:-1],
+lgd = fig.legend([Patch(facecolor=DCOL[i + 1], edgecolor="#999999", lw=0.3) for i in range(8, -1, -1)], DLAB[::-1],
                  title="Fragments per cell\n(~100 km²)", title_fontsize=LGT, loc="upper left", bbox_to_anchor=(103 / FW, (205 + Y0) / FH),
                  frameon=False, fontsize=LG, handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lgd._legend_box.align = "left"
