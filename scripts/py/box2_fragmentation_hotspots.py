@@ -3,8 +3,8 @@ a) Map of the change in the number of fragments containing forest (>= 0.5 ha, as
    (0.09 deg, 5 x 5 cells of the Fig. 2 grid), from lsmetrics/COL11_FOR_PAPER/05_grid_density.py
    (results/fragments_forest_grid10km.csv; each fragment adds 1 in total, split among the cells it covers by area,
    so the cells sum to the Brazil totals: 1,613,438 in 1986 and 2,283,012 in 2024).
-b) Change (%) in the number of fragments containing forest, 1986-2024, per biome (Table S4 / S13b, >= 0.5 ha).
-c) Change (%) in the mean forest area per fragment.
+b) Number of fragments containing forest per biome, 1986 vs 2024 (log axis), with % change (Table S4 / S13b, >= 0.5 ha).
+c) Mean forest area per fragment, 1986 vs 2024 (log axis), with % change.
 Print size 190 x 105 mm.
 Usage: python3 scripts/py/box2_fragmentation_hotspots.py <repo_root> <fragments_forest_grid10km.csv> <fig2_rasters_dir> [outdir]"""
 import os, sys, numpy as np, pandas as pd, rasterio, matplotlib
@@ -81,36 +81,43 @@ ax.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gained 5�
                  "lost 5–20", "lost >20"], title="Fragments per cell", title_fontsize=6.8, loc="lower left", bbox_to_anchor=(0.0, 0.02), frameon=False, fontsize=6.5,
           handlelength=1.3, handleheight=1.0, labelspacing=0.3, borderaxespad=0)
 
-# --- b, c: per-biome change (forest fragments, Table S13b) --------------------------------------
+# --- b, c: 1986 vs 2024 per biome, absolute values (log axis) with % change (Table S13b) ------------
 t = pd.read_csv(f"{root}/outputs/col11/tables/tableS13b_fragments_summary.csv").set_index("biome")
-order = ["Pantanal", "Amazon", "Pampa", "Cerrado", "Caatinga", "Atlantic Forest", "Brazil"]
-nchg = t.loc[order, "change (%)"]
-mchg = 100 * (t.loc[order, "mean forest per fragment 2024 (ha)"] / t.loc[order, "mean forest per fragment 1986 (ha)"] - 1)
-for i, (vals, ttl, fmt) in enumerate([(nchg, "b) Number of\nfragments", "{:+.0f}%"),
-                                      (mchg, "c) Mean forest area\nper fragment", "{:+.0f}%")]):
-    bx = fig.add_axes([0.665 + i * 0.185, 0.17, 0.125, 0.67])
-    y = np.arange(len(order))[::-1]
-    v = vals.values
-    xv = np.sign(v) * np.log10(1 + np.abs(v)) if i == 0 else v
-    bx.barh(y, xv, color=[BC[b] for b in order], height=0.68)
-    for yy, xx, vv in zip(y, xv, v):
-        bx.text(xx + (0.06 if i == 0 else -4) * (1 if xx >= 0 else -1), yy, fmt.format(vv), va="center",
-                ha="left" if xx >= 0 else "right", fontsize=6.5, color="#222222")
-    bx.axvline(0, color="#444444", lw=0.5)
+order = ["Brazil", "Atlantic Forest", "Cerrado", "Amazon", "Pampa", "Caatinga", "Pantanal"]
+PAN = [("b) Number of\nfragments", "forest fragments 1986 (thousand)", "forest fragments 2024 (thousand)",
+        lambda v: f"{v:,.0f}k" if v >= 10 else f"{v:.1f}k", (0.4, 4000), [1, 10, 100, 1000], ["1k", "10k", "100k", "1M"]),
+       ("c) Mean forest area\nper fragment", "mean forest per fragment 1986 (ha)", "mean forest per fragment 2024 (ha)",
+        lambda v: f"{v:,.0f} ha", (12, 8000), [10, 100, 1000], ["10", "100", "1,000"])]
+y = np.arange(len(order))[::-1]
+for i, (ttl, c0, c1, fmt, xl, xt, xtl) in enumerate(PAN):
+    bx = fig.add_axes([0.655 + i * 0.19, 0.16, 0.1, 0.7])
+    for yy, bm in zip(y, order):
+        v0, v1 = t.loc[bm, c0], t.loc[bm, c1]; col = BC[bm]
+        bx.annotate("", xy=(v1, yy), xytext=(v0, yy),
+                    arrowprops=dict(arrowstyle="-|>", color=col, lw=1.2, mutation_scale=7, shrinkA=2.5, shrinkB=2.5))
+        bx.plot(v0, yy, "o", ms=3.6, mfc="white", mec=col, mew=0.9, zorder=3)
+        bx.plot(v1, yy, "o", ms=3.6, mfc=col, mec=col, zorder=3)
+        pct = t.loc[bm, "change (%)"] if i == 0 else 100 * (v1 / v0 - 1)
+        bx.text(1.03, yy, f"{fmt(v1)}\n({pct:+.0f}%)", va="center", ha="left", fontsize=6, color="#222222",
+                transform=bx.get_yaxis_transform(), linespacing=0.95,
+                fontweight="bold" if bm == "Brazil" else "normal")
+    bx.set_xscale("log"); bx.set_xlim(*xl)
+    bx.set_xticks(xt); bx.set_xticklabels(xtl, fontsize=5.8); bx.minorticks_off()
+    bx.set_xlabel("fragments (log scale)" if i == 0 else "ha (log scale)", fontsize=6, labelpad=2)
+    bx.set_ylim(-0.6, len(order) - 0.4); bx.set_yticks(y if i == 0 else [])
     if i == 0:
-        bx.set_yticks(y); bx.set_yticklabels([b.replace("Atlantic Forest", "Atlantic Forest") for b in order], fontsize=7)
-        for tl, b in zip(bx.get_yticklabels(), order):
-            tl.set_color(BC[b]); tl.set_fontweight("bold" if b == "Brazil" else "normal")
-        bx.set_xlim(0, 3.6); bx.set_xticks(np.log10(1 + np.array([0, 10, 100, 1000])))
-        bx.set_xticklabels(["0", "10", "100", "1,000"], fontsize=6.5); bx.set_xlabel("% change (log scale)", fontsize=6.5)
-    else:
-        bx.set_yticks([]); bx.set_xlim(-135, 10); bx.set_xticks([-100, -50, 0]); bx.tick_params(labelsize=6.5)
-        bx.set_xlabel("% change", fontsize=6.5)
-    bx.set_ylim(-0.6, len(order) - 0.4)
-    for s in ("top", "right"): bx.spines[s].set_visible(False)
-    bx.tick_params(width=0.5, length=2)
-    fig.text(0.665 + i * 0.185 - (0.07 if i == 0 else 0.0), 0.965, ttl, fontsize=8, fontweight="bold", va="top",
-             linespacing=1.0)
+        bx.set_yticklabels([o.replace("Atlantic Forest", "Atlantic\nForest") for o in order], fontsize=7, linespacing=0.9)
+        for tl, bm in zip(bx.get_yticklabels(), order):
+            tl.set_color(BC[bm]); tl.set_fontweight("bold" if bm == "Brazil" else "normal")
+    for s_ in ("top", "right", "left"): bx.spines[s_].set_visible(False)
+    bx.tick_params(width=0.5, length=2, axis="x"); bx.tick_params(axis="y", length=0)
+    bx.grid(axis="x", color="#e5e5e5", lw=0.4); bx.set_axisbelow(True)
+    fig.text(0.655 + i * 0.19 - (0.07 if i == 0 else 0), 0.965, ttl, fontsize=8, fontweight="bold", va="top")
+from matplotlib.lines import Line2D
+fig.legend([Line2D([], [], marker="o", ls="", mfc="white", mec="#444444", ms=3.6),
+            Line2D([], [], marker="o", ls="", mfc="#444444", mec="#444444", ms=3.6)], ["1986", "2024"],
+           loc="upper left", bbox_to_anchor=(0.645, 0.885), ncol=2, frameon=False, fontsize=6.5, handletextpad=0.2,
+           columnspacing=1.0)
 fig.text(0.6, 0.004, "Fragments containing forest ≥0.5 ha (Table S4).\n"
          "a) fragments gained or lost per ~10 km cell.", fontsize=5.8, color="#555555", linespacing=1.05, va="bottom")
 os.makedirs(out, exist_ok=True)
