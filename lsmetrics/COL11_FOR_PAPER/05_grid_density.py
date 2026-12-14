@@ -42,6 +42,6 @@ for f in files:
     print(f"  fragments >= 0.5 ha in Brazil: {tot[0]:,} (with forest {tot[1]:,}); sum of cells: {cel[0]:,.0f} ({cel[1]:,.0f})")
 con.execute(f"""COPY (SELECT year, grid_id, grid_id // 10000 AS row, grid_id % 10000 AS col,
     round({W0} + (grid_id % 10000) * {D}, 3) AS west, round({N0} - (grid_id // 10000) * {D}, 3) AS north,
-    round(n_fragments, 4) AS n_fragments, round(coalesce(n_fragments_forest, 0), 4) AS n_fragments_forest
+    round(n_fragments, 8) AS n_fragments, round(coalesce(n_fragments_forest, 0), 8) AS n_fragments_forest
     FROM out ORDER BY year, grid_id) TO '{res/'fragments_forest_grid10km.csv'}' (HEADER)""")
 print("written:", res / "fragments_forest_grid10km.csv")
