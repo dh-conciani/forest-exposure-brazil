@@ -50,6 +50,20 @@ Para rodar desconectado do SSH:
 `nohup env YEARS="1986 2024" JOBS=2 bash 01_forest_crosstab.sh > logs/run.log 2>&1 &`
 e acompanhe com `tail -f logs/run.log`.
 
+## Mapa de hotspots (Box 2)
+
+As tabelas do passo 1 não têm localização, então é preciso mais um cruzamento com uma grade de ~10 km
+(0,09°, alinhada à grade de 2 km da Fig. 2):
+
+```bash
+YEARS="1986 2024" JOBS=2 bash 04_grid_crosstab.sh    # roda 04 (GRASS) e 05 (DuckDB)
+```
+
+- `04_grid_crosstab.sh` gera `results/raw/crosstab_grid_<ano>.csv.gz` (ID × classe × território × célula).
+- `05_grid_density.py` gera `results/fragments_forest_grid10km.csv`: fragmentos ≥0,5 ha dentro do Brasil por
+  célula, todos e só os com floresta. Cada fragmento é repartido entre as células pela área, então a soma das
+  células bate com o total Brasil da Tabela S4 (o script imprime a conferência).
+
 ## Saídas
 
 - `results/fragments_forest_size_class.csv`: entra no repositório do artigo em

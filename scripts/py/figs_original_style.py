@@ -1,79 +1,21 @@
-"""Revised Figs. 1, 3 and 4 redrawn in the art and pixel size of the submitted figures,
-applying the reviewers' requests (R1-26/R1-33 sequential RdPu scale; R2-8.9 non-overlapping
+"""Revised Fig. 3 redrawn in the art and pixel size of the submitted figures,
+applying the reviewers' requests (R1-26/R1-33 one sequential palette per driver, see palettes.py; R2-8.9 non-overlapping
 class intervals, Brazil removed from the PCA, legible years; years 1986-2024, Col. 11).
 Usage: python3 scripts/py/figs_original_style.py <repo_root>"""
 import sys, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from palettes import palette, cmap as dcmap
 root = sys.argv[1]; out = f"{root}/outputs/col11/figures"
 plt.rcParams.update({"font.family": "Liberation Sans", "axes.edgecolor": "#cccccc"})
 RdPu = ["#fff7f3","#fde0dd","#fcc5c0","#fa9fb5","#f768a1","#dd3497","#ae017e","#7a0177","#49006a"]
 d = pd.read_csv(f"{root}/data/derived/col11/exposure_biome.csv")
 BIOMES = ["Brazil","Amazon","Caatinga","Cerrado","Atlantic Forest","Pampa","Pantanal"]
 
-# ---------------- Fig. 1: stacked exclusive classes ----------------
-def excl(sub, thr, increasing):
-    """cumulative -> exclusive classes. increasing=True: cum(t) grows with t (edge, patches)."""
-    w = sub.pivot(index="year", columns="threshold", values="pct_exposed")[thr]
-    if increasing:
-        e = w.diff(axis=1); e[thr[0]] = w[thr[0]]
-    else:
-        e = w - w.shift(-1, axis=1); e[thr[-1]] = w[thr[-1]]
-    return e.clip(lower=0)
-specs = [
- ("Edge area", "a)", "Edge Area\nin meters", "Edge Area",
-  [30,60,90,120,150,300,600,1000], True,
-  ["1-30","31-60","61-90","91-120","121-150","151-300","301-600","601-1000"]),
- ("Small-sized patches", "b)", "Small-Sized Patches\nin hectares", "Small-Sized Patches",
-  [5,10,25,50,100], True, ["1-5","6-10","11-25","26-50","51-100"]),
- ("Habitat isolation", "c)", "Habitat Isolation\nin kilometers", "Habitat Isolation",
-  [0.5,1,2,5,10], False, ["0.5-<1","1-<2","2-<5","5-<10","≥10"]),
- ("Fire frequency", "d)", "Fire Frequency\n(times, 1985-2024)", "Fire Frequency",
-  [1,2,3,4], False, ["1","2","3","4+"]),
-]
-fig = plt.figure(figsize=(18, 20.48), dpi=100)
-L, R, T, B = 0.06, 0.72, 0.955, 0.03
-ncol, nrow = 7, 4; cw = (R-L)/ncol; rh = (T-B)/nrow
-for r, (drv, tag, ltitle, rtitle, thr, inc, labs) in enumerate(specs):
-    sev = list(range(len(thr)))
-    if inc: sev = sev[::-1]          # small distances / small patches = most severe
-    cols_idx = np.linspace(2, 8, len(thr)).round().astype(int)
-    colors = [RdPu[cols_idx[s]] for s in sev]
-    for c, bm in enumerate(BIOMES):
-        ax = fig.add_axes([L+c*cw+0.004, T-(r+1)*rh+0.025, cw-0.008, rh-0.03])
-        sub = d[(d.driver == drv) & (d.biome == bm)]
-        if drv == "Fire frequency":
-            w = sub.pivot(index="year", columns="threshold", values="pct_exposed")
-            e = pd.DataFrame({1: w[1]-w[2], 2: w[2]-w[3], 3: w[3]-w[4], 4: w[4]})
-        else:
-            e = excl(sub, thr, inc)
-        # stack most severe at the bottom
-        order = np.argsort(sev)[::-1]
-        ax.stackplot(e.index, *[e.iloc[:, i].values for i in order],
-                     colors=[colors[i] for i in order], linewidth=0)
-        ax.set_ylim(0, 100); ax.set_xlim(1986, 2024)
-        ax.set_xticks([1986, 2024]); ax.tick_params(axis="x", labelsize=15, length=0, pad=6)
-        for lab, ha in zip(ax.get_xticklabels(), ["left", "right"]): lab.set_ha(ha)
-        ax.set_yticks([0,25,50,75,100]); ax.set_yticks([12.5,37.5,62.5,87.5], minor=True)
-        ax.grid(axis="y", which="both", color="#ebebeb", linewidth=1); ax.set_axisbelow(True)
-        for s in ["top","right","bottom"]: ax.spines[s].set_visible(False)
-        ax.spines["left"].set_visible(c > 0); ax.spines["left"].set_color("#dddddd")
-        ax.tick_params(axis="y", length=0, labelsize=15, labelcolor="#4d4d4d", labelleft=(c == 0))
-        if r == 0: ax.set_title(bm.replace("Atlantic Forest", "Atlantic\nForest"), fontsize=31, pad=10)
-    fig.text(0.745, T-r*rh-rh*0.45, rtitle, rotation=90, fontsize=27, ha="center", va="center")
-    fig.text(0.775, T-r*rh-0.03, tag, fontsize=36, va="top")
-    hand = [Patch(facecolor=colors[i], edgecolor="none") for i in np.argsort(sev)[::-1]][::-1]
-    hlabs = [labs[i] for i in np.argsort(sev)[::-1]][::-1]
-    if inc: hand, hlabs = hand[::-1], hlabs[::-1]
-    lg = fig.legend(hand[::-1] if not inc else hand, hlabs[::-1] if not inc else hlabs,
-                    title=ltitle, loc="upper left", bbox_to_anchor=(0.815, T-r*rh-0.015),
-                    frameon=False, fontsize=17, title_fontsize=22, handlelength=1.8,
-                    handleheight=1.8, labelspacing=0.5)
-    lg._legend_box.align = "left"
-fig.text(0.012, (T+B)/2, "% of forests exposed to degradation driver", rotation=90,
-         fontsize=29, va="center")
-fig.savefig(f"{out}/fig1_exposure_stacked.png", dpi=100); fig.savefig(f"{out}/fig1_exposure_stacked.pdf"); plt.close(fig)
+# Fig. 1 is drawn by fig1_exposure_stacked.py
 
 # ---------------- Fig. 3: single-panel standardized PCA, biomes only ----------------
 sc = {"Edge area": 150, "Small-sized patches": 50, "Habitat isolation": 5, "Fire frequency": 1}
@@ -120,31 +62,5 @@ ax.legend(hand, list(bcol), title="Biome", fontsize=17, title_fontsize=19, frame
 fig.text(0.99, 0.02, "Point opacity increases from 1986 (light) to 2024 (dark)", ha="right", fontsize=14, color="#555555")
 fig.tight_layout(); fig.savefig(f"{out}/fig3_pca.png", dpi=100); fig.savefig(f"{out}/fig3_pca.pdf"); plt.close(fig)
 
-# ---------------- Fig. 4: heatmap, original ggplot theme_minimal layout ----------------
-from matplotlib.colors import LinearSegmentedColormap
-a = pd.read_csv(f"{root}/outputs/col11/tables/tableS8a_exposure_by_ibge_vegetation_type.csv")
-b = pd.read_csv(f"{root}/outputs/col11/tables/tableS8b_ranking_sensitivity.csv")
-b = b[b.scenario == "2024, equal weights"].sort_values("mean_pct")   # most exposed on top
-m = a[a.year == 2024].pivot(index="legenda_1", columns="driver", values="pct").loc[b.legenda_1, vars_]
-cmap = LinearSegmentedColormap.from_list("RdPu", RdPu)
-fig = plt.figure(figsize=(20.48, 17.92), dpi=100)
-ax = fig.add_axes([0.355, 0.235, 0.45, 0.745])
-im = ax.imshow(m.values, cmap=cmap, vmin=0, vmax=100, aspect="auto", origin="lower")
-for i in range(m.shape[0]):
-    for j in range(m.shape[1]):
-        v = m.values[i, j]
-        ax.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=27,
-                color="white" if v > 45 else "black")
-ax.set_xticks(range(4), ["Edge Area\n(≤150 m)", "Small-Sized Patches\n(≤50 ha)",
-                         "Habitat Isolation\n(≥5 km)", "Fire\n(≥1 since 1985)"],
-              rotation=45, ha="right", rotation_mode="anchor", fontsize=26, color="#4d4d4d")
-ax.set_yticks(range(m.shape[0]), b.type, fontsize=26, color="#4d4d4d")
-ax.tick_params(length=12, color="#e5e5e5", width=2)
-for s in ax.spines.values(): s.set_visible(False)
-ax.set_xlabel("Degradation Driver", fontsize=34, labelpad=14)
-cax = fig.add_axes([0.86, 0.48, 0.03, 0.17])
-cb = fig.colorbar(im, cax=cax); cb.outline.set_visible(False); cb.ax.tick_params(labelsize=26, length=0)
-cb.set_ticks([0, 25, 50, 75, 100])
-cax.set_title("% exposed\n(2024)", fontsize=32, loc="left", pad=40)
-fig.savefig(f"{out}/fig4_forest_type_exposure.png", dpi=100); fig.savefig(f"{out}/fig4_forest_type_exposure.pdf"); plt.close(fig)
-print("ok", ve[:2])
+# Fig. 4 (Box 1) is drawn by fig4_forest_type_exposure.py (same layout/style as Fig. 1)
+print("ok")

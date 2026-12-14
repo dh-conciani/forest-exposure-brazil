@@ -36,8 +36,13 @@ d = d[(d.size_basis == "inside_territory") & d.year.between(Y0, Y1)].copy()
 d["biome"] = d.territory_id.map(TERR)
 assert d.biome.notna().all() and d.year.nunique() == Y1 - Y0 + 1
 
+# Fragments <0.5 ha (below the MapBiomas minimum mapping area) are left out of every count
+# and area summary; they are kept only for the minimum-mapping-unit sensitivity table (S12, ex-S15).
+d_all = d.copy()
+d = d[d.size_order >= 2].copy()
+
 # coarse groups for the figure / supplement table (bounds = paper thresholds 5, 10, 50, 100 ha)
-GROUPS = ["<1 ha", "1–<5", "5–<10", "10–<50", "50–<100", "100–<1,000", "≥1,000 ha"]
+GROUPS = ["0.5–<1 ha", "1–<5", "5–<10", "10–<50", "50–<100", "100–<1,000", "≥1,000 ha"]
 gmap = {1: 0, 2: 0, 3: 1, 4: 2, 5: 3, 6: 4, 7: 5, 8: 5, 9: 6, 10: 6, 11: 6}
 d["group"] = d.size_order.map(gmap)
 
@@ -55,7 +60,7 @@ full.sort_values(["biome", "year", "size_order"]).to_csv(f"{tab}/tableS13_fragme
 # (excluded fragments also leave the denominator). The GEE patch-size product has no
 # fragments <0.5 ha, so the exposure values match the "without <0.5 ha" column.
 s15 = []
-for (b, y), x in d[d.year.isin([1986, 2010, 2024])].groupby(["biome", "year"]):
+for (b, y), x in d_all[d_all.year.isin([1986, 2010, 2024])].groupby(["biome", "year"]):
     x = x.groupby("size_order").forest_area_ha.sum()
     F, s50, a, c = x.sum(), x.loc[1:5].sum(), x.loc[1], x.loc[1:2].sum()
     s15.append([b, y, 100 * s50 / F, 100 * (s50 - a) / (F - a), 100 * (s50 - c) / (F - c)])
@@ -72,14 +77,12 @@ def agg(g):
         "mean_forest_ha": F / nf,
         "pct_n_lt1": 100 * g.n_fragments_forest[so <= 2].sum() / nf,
         "pct_F_lt1": 100 * g.forest_area_ha[so <= 2].sum() / F,
-        "pct_F_lt05": 100 * g.forest_area_ha[so == 1].sum() / F,
         "pct_n_le50": 100 * g.n_fragments_forest[so <= 5].sum() / nf,
         "pct_F_le50": 100 * g.forest_area_ha[so <= 5].sum() / F,
         "pct_F_ge1000": 100 * g.forest_area_ha[so >= 9].sum() / F,
         "n_ge1000": g.n_fragments_forest[so >= 9].sum(),
-        # share of the small-patch exposure (<=50 ha) held by fragments <1 ha / <0.5 ha (R2-2.3, R2-5.4)
+        # share of the small-patch exposure (<=50 ha) held by fragments 0.5-<1 ha (R2-2.3, R2-5.4)
         "pct_le50_in_lt1": 100 * g.forest_area_ha[so <= 2].sum() / g.forest_area_ha[so <= 5].sum(),
-        "pct_le50_in_lt05": 100 * g.forest_area_ha[so == 1].sum() / g.forest_area_ha[so <= 5].sum(),
     })
 S = d.groupby(["biome", "year"]).apply(agg, include_groups=False).reset_index()
 
@@ -128,18 +131,17 @@ out["forest fragments 2024 (thousand)"] = w[("n_forest", Y1)] / 1e3
 out["change (%)"] = 100 * (w[("n_forest", Y1)] / w[("n_forest", Y0)] - 1)
 out["mean forest per fragment 1986 (ha)"] = w[("mean_forest_ha", Y0)]
 out["mean forest per fragment 2024 (ha)"] = w[("mean_forest_ha", Y1)]
-for k, lab in [("pct_n_lt1", "fragments <1 ha (%)"), ("pct_F_lt1", "forest in fragments <1 ha (%)"),
+for k, lab in [("pct_n_lt1", "fragments 0.5–<1 ha (%)"), ("pct_F_lt1", "forest in fragments 0.5–<1 ha (%)"),
                ("pct_n_le50", "fragments <50 ha (%)"), ("pct_F_le50", "forest in fragments <50 ha (%)"),
                ("pct_F_ge1000", "forest in fragments ≥1,000 ha (%)")]:
     out[f"{lab} 1986"] = w[(k, Y0)]; out[f"{lab} 2024"] = w[(k, Y1)]
-out["share of <50 ha forest in fragments <1 ha, 2024 (%)"] = w[("pct_le50_in_lt1", Y1)]
-out["share of <50 ha forest in fragments <0.5 ha, 2024 (%)"] = w[("pct_le50_in_lt05", Y1)]
+out["share of <50 ha forest in fragments 0.5–<1 ha, 2024 (%)"] = w[("pct_le50_in_lt1", Y1)]
 out["native fragments 2024 holding forest (%)"] = 100 * w[("n_forest", Y1)] / w[("n_native", Y1)]
 # forest-only vs mixed fragments (lsmetrics/COL11_FOR_PAPER/04_forest_purity.py), fragments <50 ha
 pf = f"{root}/data/raw/col11/fragments/fragments_forest_purity.csv"
 if os.path.exists(pf):
     P = pd.read_csv(pf)
-    P = P[(P.year == Y1) & (P.size_order <= 5) & (((P.level == "country") & (P.territory_id == 1)) |
+    P = P[(P.year == Y1) & P.size_order.between(2, 5) & (((P.level == "country") & (P.territory_id == 1)) |
                                                   ((P.level == "biome") & P.territory_id.between(2, 7)))]
     P["biome"] = P.territory_id.map({1: "Brazil", 2: "Amazon", 3: "Caatinga", 4: "Cerrado",
                                      5: "Atlantic Forest", 6: "Pampa", 7: "Pantanal"})
