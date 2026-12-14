@@ -95,9 +95,6 @@ lg = fig.legend(hand, ["gained >100", "gained 50–100", "gained 20–50", "gain
                 loc="upper left", bbox_to_anchor=(103 / FW, (140 + Y0) / FH), frameon=False, fontsize=LG,
                 handlelength=1.4, handleheight=1.1, labelspacing=0.35, borderaxespad=0)
 lg._legend_box.align = "left"
-mm_text(103, 88, f"Cells gaining >50 fragments\n({(d[occ] > 50).mean():.0%} of cells with forest) hold\n" f"{d[d > 50].sum() / gain:.0%} of all fragments gained.", fontsize=NOTE, color="#333333", va="top",
-        linespacing=1.15)
-
 # ---------------------------------------------------------------- a, b) fragment density 1986 and 2024 (row 1)
 DB = [1e-6, 1, 10, 25, 50, 100, 200]                         # fragments per cell; <1 = only part of a fragment (split by area); max 399
 _cv = matplotlib.colormaps["cividis_r"](np.linspace(0.02, 0.92, 7))[:, :3]
