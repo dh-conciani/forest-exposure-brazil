@@ -142,6 +142,12 @@ for k, (nn, yr) in enumerate(((n0, 1986), (n1, 2024))):
         cs = dx.contour((bs == code).astype(float), levels=[0.5], colors="#222222", linewidths=0.35, extent=ebs,
                         origin="upper", zorder=2)
     dx.set_xlim(-74.1, -34.6); dx.set_ylim(-34.0, 5.4); dx.set_aspect("equal")
+    dkm = 500 / (111.32 * np.cos(np.radians(25)))            # scale bar and north arrow, same print size as map c
+    dx.plot([-72.5, -72.5 + dkm], [-31.5, -31.5], color="black", lw=1.25, solid_capstyle="butt")
+    for xx in (-72.5, -72.5 + dkm): dx.plot([xx, xx], [-32.1, -30.9], color="black", lw=0.62)
+    dx.text(-72.5 + dkm / 2, -30.4, "500 km", ha="center", va="bottom", fontsize=6.2)
+    dx.annotate("N", xy=(-71.0, -21.0), xytext=(-71.0, -27.0), ha="center", fontsize=6.7, fontweight="bold",
+                arrowprops=dict(arrowstyle="-|>", color="black", lw=0.62, mutation_scale=7.5))
     tot = nn.sum()
     title(1 + k * 50, FH - 1 - Y0, f"{'ab'[k]}) Forest fragments –\n{yr}")   # two lines: one line overruns the 50 mm column at 12.5 pt
     mm_text(3.4 + k * 50, FH - 13 - Y0, f"Brazil: {tot / 1e6:.2f} million fragments", fontsize=NOTE, color="#333333", va="top")
