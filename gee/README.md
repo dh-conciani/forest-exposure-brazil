@@ -1,5 +1,8 @@
 # Google Earth Engine scripts — what was run for the paper
 
+> The revised paper (Collection 11, 1986–2024) uses the scripts in [`col11/`](col11/README.md). The
+> sections below document the scripts of the submitted version (Collection 9), kept for transparency.
+
 The R pipeline starts from area tables exported from GEE (`data/raw/`). This folder documents the
 GEE side so that Methods, code and outputs match (Reviewer 2, comments 2.1, 3.1–3.5, 4.1).
 

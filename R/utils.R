@@ -21,9 +21,9 @@ options(scipen = 999, dplyr.summarise.inform = FALSE)
 # ---- Paths ------------------------------------------------------------------
 path_raw     <- function(...) here::here("data", "raw", ...)
 # derived data and outputs are kept separate per collection
-path_derived <- function(...) { d <- here::here("data", "derived", Sys.getenv("DEG_COLLECTION", "col9")); dir.create(d, FALSE, TRUE); file.path(d, ...) }
-path_fig     <- function(...) { d <- here::here("outputs", Sys.getenv("DEG_COLLECTION", "col9"), "figures"); dir.create(d, FALSE, TRUE); file.path(d, ...) }
-path_tab     <- function(...) { d <- here::here("outputs", Sys.getenv("DEG_COLLECTION", "col9"), "tables"); dir.create(d, FALSE, TRUE); file.path(d, ...) }
+path_derived <- function(...) { d <- here::here("data", "derived", Sys.getenv("DEG_COLLECTION", "col11")); dir.create(d, FALSE, TRUE); file.path(d, ...) }
+path_fig     <- function(...) { d <- here::here("outputs", Sys.getenv("DEG_COLLECTION", "col11"), "figures"); dir.create(d, FALSE, TRUE); file.path(d, ...) }
+path_tab     <- function(...) { d <- here::here("outputs", Sys.getenv("DEG_COLLECTION", "col11"), "tables"); dir.create(d, FALSE, TRUE); file.path(d, ...) }
 
 # ---- Study configuration ------------------------------------------------------
 # Which data collection to run. Set before sourcing, e.g.
@@ -31,7 +31,7 @@ path_tab     <- function(...) { d <- here::here("outputs", Sys.getenv("DEG_COLLE
 # or from a terminal: DEG_COLLECTION=col11 Rscript run_all.R
 #   col9  : tables used in the submitted manuscript (LULC Col. 9), 1986-2022
 #   col11 : MapBiomas Degradation Module tables "11.1a", analysed 1986-2024
-COLLECTION <- Sys.getenv("DEG_COLLECTION", "col9")
+COLLECTION <- Sys.getenv("DEG_COLLECTION", "col11")
 stopifnot(COLLECTION %in% c("col9", "col11"))
 
 CFG_BY_COLLECTION <- list(

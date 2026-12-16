@@ -2,9 +2,9 @@
 # run_all.R - reproduces every table and figure of the revised manuscript that
 # is derived from the GEE exports in data/raw/.
 #   Rscript run_all.R
-# Collection: DEG_COLLECTION=col9 (default, submitted data) or col11
-#   (MapBiomas Degradation Module 11.1a, 1986-2024):
-#   DEG_COLLECTION=col11 Rscript run_all.R
+# Collection: DEG_COLLECTION=col11 (default, revised paper) or col9 (submitted version)
+#   col11 = MapBiomas Degradation Module 11.1a, 1986-2024; to rerun the submitted data:
+#   DEG_COLLECTION=col9 Rscript run_all.R
 # Requires: R >= 4.3 and the packages pinned in renv.lock (renv::restore()).
 # =============================================================================
 if (file.exists("renv/activate.R")) source("renv/activate.R")
@@ -29,4 +29,4 @@ for (s in scripts) {
   sys.source(here::here("scripts", s), envir = new.env())  # clean environment per script
   message("     finished in ", round(difftime(Sys.time(), t0, units = "secs"), 1), " s")
 }
-writeLines(capture.output(sessionInfo()), here::here("outputs", paste0("sessionInfo_", Sys.getenv("DEG_COLLECTION", "col9"), ".txt")))
+writeLines(capture.output(sessionInfo()), here::here("outputs", paste0("sessionInfo_", Sys.getenv("DEG_COLLECTION", "col11"), ".txt")))
