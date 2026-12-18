@@ -1,3 +1,5 @@
+# SUPERSEDED: the graphical abstract of the resubmitted paper is in graphical_abstract/
+# (HTML source + render.sh). This script draws an earlier design and is kept as a record.
 # =============================================================================
 # 13_graphical_abstract.R  ->  Graphical abstract (revised)
 #

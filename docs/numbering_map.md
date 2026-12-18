@@ -2,7 +2,7 @@
 
 File names in `outputs/` keep the numbering used while the analysis was developed. This table gives
 the number used in the revised manuscript and Supplementary Material (numbering by order of first
-citation in the manuscript, final as of 16 Dec 2026).
+citation in the manuscript, final as of 18 Dec 2026, checked against the resubmitted manuscript).
 
 ## Main figures
 
@@ -13,6 +13,7 @@ citation in the manuscript, final as of 16 Dec 2026).
 | Figure 3 (maps, 2024) | `fig2_maps_v5` | `scripts/py/fig2_maps_v5.py` |
 | Figure 4 (PCA) | `fig3_pca_v7` | `scripts/py/fig3_pca_v7.py` |
 | Figure 5 (Box 2, IBGE forest types) | `fig4_forest_type_exposure` | `scripts/py/fig4_forest_type_exposure.py` |
+| Graphical abstract | `graphical_abstract/Graphical_Abstract.{png,tif,pdf}` | `graphical_abstract/render.sh` |
 
 ## Supplementary figures
 
@@ -32,7 +33,7 @@ citation in the manuscript, final as of 16 Dec 2026).
 |---|---|---|
 | Table S1 | forest classes by biome | (text) |
 | Table S2 | Collection 9 vs Collection 11 | `outputs/comparison/tableS10_col9_vs_col11_scenario.csv`, `col9_vs_col11_all.csv` |
-| Table S3 | land-cover map accuracy | (MapBiomas accuracy statistics) |
+| Table S3 | land-cover map accuracy | `table_accuracy_col11.csv` (`scripts/py/tableS3_accuracy.py`, from `data/raw/col11/accuracy/`) |
 | Table S4 | edge age (≤150 m) | `outputs/col11/tables/tableS9_edge_age_150m.csv` |
 | Table S5 | literature evidence for thresholds | (text) |
 | Table S6 | fragments containing forest, 1986 and 2024 | `tableS13_fragments_size_class.csv` (+ `S13b`, `S13c`) |
