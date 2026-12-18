@@ -96,7 +96,7 @@ forest-exposure-brazil/
 ├── data/derived/<collection>/           tidy tables produced by scripts/01_prepare_exposure.R
 ├── outputs/col11/                       tables and figures of the revised paper
 ├── outputs/col9/, outputs/comparison/   submitted version and Collection 9 vs 11 comparison
-└── docs/                                workflow, numbering map and revision notes
+└── docs/                                workflow, numbering map, GEE run notes
 ```
 
 ## Submitted version (Collection 9)
