@@ -47,7 +47,7 @@ A detailed flowchart (inputs, versions, masks, projections and parameters) is in
 ## Reproduce
 
 Requirements: R ≥ 4.3 (tested with R 4.3.3; exact package versions in `renv.lock`) and Python ≥ 3.10
-with matplotlib, numpy, pandas, scipy and duckdb for the figure and fragment scripts. The GEE steps
+for the figure, table and fragment scripts (`pip install -r requirements.txt`). The GEE steps
 need a Google Earth Engine account; their outputs are already stored in `data/raw/`, so the
 statistics and figures can be reproduced without GEE or GRASS.
 
@@ -65,11 +65,18 @@ Final figures (from the repository root):
 
 | Manuscript | Command | Output (`outputs/col11/figures/`) |
 |---|---|---|
-| Figure 1 (Box 1) | `python3 scripts/py/box1_fragmentation_v2.py . data/raw/col11/fragments/fragments_forest_grid10km.csv <fig2_rasters_dir>` | `box1_fragmentation_v2` |
+| Figure 1 (Box 1) | `python3 scripts/py/box1_fragmentation_v2.py . data/raw/col11/fragments/fragments_forest_grid10km.csv data/raw/col11/fig2_rasters` | `box1_fragmentation_v2` |
 | Figure 2 | `python3 scripts/py/fig1_exposure_stacked.py .` | `fig1_exposure_stacked` |
-| Figure 3 | `python3 scripts/py/fig2_maps_v5.py . <fig2_rasters_dir>` (rasters from `gee/col11/fig2_maps/`) | `fig2_maps_v5` |
+| Figure 3 | `python3 scripts/py/fig2_maps_v5.py . data/raw/col11/fig2_rasters` | `fig2_maps_v5` |
 | Figure 4 | `python3 scripts/py/fig3_pca_v7.py .` | `fig3_pca_v7` |
 | Figure 5 (Box 2) | `python3 scripts/py/fig4_forest_type_exposure.py .` | `fig4_forest_type_exposure` |
+| Graphical abstract | `bash graphical_abstract/render.sh` (see [`graphical_abstract/README.md`](graphical_abstract/README.md)) | `graphical_abstract/` |
+| Supplementary Table S3 | `python3 scripts/py/tableS3_accuracy.py .` | `outputs/col11/tables/table_accuracy_col11.csv` |
+
+The national 2 km rasters and 30 m insets read by Figures 1 and 3 (`data/raw/col11/fig2_rasters/`) were
+exported from GEE by `gee/col11/fig2_maps/fig2_maps.py`. Running these five commands on release v1.0.0
+reproduces the figures in `outputs/col11/figures/` pixel by pixel. The 600 dpi TIFFs submitted to the
+journal were rendered from the PDFs.
 
 File names keep the numbering used while the analysis was developed; the correspondence with the
 final manuscript and Supplementary Material is given in [`docs/numbering_map.md`](docs/numbering_map.md).
@@ -115,6 +122,12 @@ calculating connectivity and other ecologically-scaled landscape metrics.
 Maps and statistics: MapBiomas Degradation Module (<https://bit.ly/mapbiomas-degradation>;
 code: <https://github.com/mapbiomas/brazil-degradation>). The inputs in `data/raw/` are the exact
 exports used in the paper.
+
+## How to cite
+
+Cite the article and the archived release of this repository (version 1.0.0, Zenodo; the DOI is
+shown in the Zenodo badge once the release is archived). Citation metadata are in
+[`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json).
 
 ## License
 

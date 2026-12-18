@@ -1,0 +1,8 @@
+biome,overall_accuracy_l1_1985_2024_pct,overall_accuracy_l2_1985_2024_pct,forest_user_acc_1985_2024_pct,forest_producer_acc_1985_2024_pct,forest_user_acc_2024_pct,forest_producer_acc_2024_pct
+Brazil,93.4,89.5,96.4,95.1,97.4,94.5
+Amazon,95.9,94.7,97.8,98.1,99.4,97.9
+Atlantic Forest,94.3,88.0,93.5,87.4,94.1,88.0
+Caatinga,88.6,80.4,53.2,28.9,60.4,37.2
+Cerrado,89.6,80.0,85.0,74.4,85.7,79.7
+Pampa,89.7,88.8,89.7,91.1,89.2,91.3
+Pantanal,85.9,75.7,94.1,63.3,93.6,64.1

@@ -1,0 +1,12 @@
+# Python dependencies of the figure and table scripts (scripts/py/, analysis/revision_checks/,
+# lsmetrics/COL11_FOR_PAPER/, graphical_abstract/). Versions used to verify release v1.0.0
+# (Python 3.13); the scripts also ran with earlier versions during the analysis.
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+rasterio==1.5.2
+geopandas==1.2.1
+shapely==2.2.0
+duckdb==2.0.1
+pillow==13.0.0
