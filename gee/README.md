@@ -14,15 +14,15 @@ holds the Collection 9 versions. The root of that repository is the **operationa
 Module (Collection 10.1, Fire 4.1, edge up to 7 km, isolation at 100 m with R/GRASS patch
 workflow) and was **not** used in the paper. That mismatch is what Reviewer 2 (2.1) observed.
 
-> ⚠️ To confirm by the authors before freezing the release (see `docs/revision_tracker.csv`, items marked `CONFIRM`):
-> 1. `07_fire_frequency.js` in `old/` already points to LULC Col. 10.1 and Fire Col. 4.1, but the
->    exported table used in the paper is `brazil-refined-biome-fire-9.0.1a.csv`. Which Fire
->    collection produced it (Col. 3 as stated in the Methods, or 4.1)? Commit the exact script.
-> 2. Commit the "summary" scripts that produced the assets read by `getArea_IBGE.js`
->    (`projects/mapbiomas-workspace/DEGRADACAO/COLECAO/BETA/PROCESS/summary/*_col9_v1`).
-> 3. Commit the script that produced the biome statistics tables (`brazil-refined-biome-*-9.0.1a.csv`).
-> 4. Isolation steps A–C (100 m masks, `connectedPixelCount`, distances) for Col. 9 are missing in
->    `old/`; only steps D–F are there.
+Known gaps in this Collection 9 archive (submitted version only; they do not affect the
+Collection 11 analyses of the revised paper, whose scripts are complete in `gee/col11/`):
+1. `07_fire_frequency.js` in `old/` points to LULC Col. 10.1 and Fire Col. 4.1, whereas the exported
+   table used in the submitted version is `brazil-refined-biome-fire-9.0.1a.csv`.
+2. The "summary" scripts that produced the assets read by `getArea_IBGE.js`
+   (`projects/mapbiomas-workspace/DEGRADACAO/COLECAO/BETA/PROCESS/summary/*_col9_v1`) are not in `old/`.
+3. The script that produced the biome statistics tables (`brazil-refined-biome-*-9.0.1a.csv`) is not in `old/`.
+4. Isolation steps A–C (100 m masks, `connectedPixelCount`, distances) for Col. 9 are not in `old/`;
+   only steps D–F are.
 
 ## Inputs
 
