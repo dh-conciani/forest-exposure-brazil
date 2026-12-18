@@ -1,0 +1,178 @@
+{
+  "title": "Forest exposure to degradation drivers in Brazil (1986–2024): analysis compendium",
+  "upload_type": "software",
+  "description": "Code, Google Earth Engine scripts, raw area tables and R/Python pipelines that regenerate every table and figure of “Tracking the decline: Four decades of forest exposure to degradation drivers in Brazil” (Perspectives in Ecology and Conservation, manuscript PECON-D-26-00178, revised version). Based on MapBiomas Collection 11 (1986–2024) and MapBiomas Fire Collection 5. Run: DEG_COLLECTION=col11 Rscript run_all.R.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "forest degradation",
+    "habitat fragmentation",
+    "fire",
+    "edge effects",
+    "MapBiomas",
+    "Brazil",
+    "landscape ecology"
+  ],
+  "creators": [
+    {
+      "name": "Conciani, Dhemerson E.",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil",
+      "orcid": "0000-0003-0181-5642"
+    },
+    {
+      "name": "Rosa, Marcos R.",
+      "affiliation": "ArcPlan, São Paulo, SP, Brazil; Departamento de Geografia, Universidade de São Paulo (USP), São Paulo, SP, Brazil",
+      "orcid": "0000-0001-5367-8059"
+    },
+    {
+      "name": "Shimbo, Julia Z.",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil",
+      "orcid": "0000-0001-6432-0351"
+    },
+    {
+      "name": "de Souza, Ana Gabriela P.",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil",
+      "orcid": "0000-0001-8682-3056"
+    },
+    {
+      "name": "Lupinetti-Cunha, Artur",
+      "affiliation": "Department of Ecology, Institute of Biosciences, University of São Paulo, SP, Brazil",
+      "orcid": "0000-0002-1334-457X"
+    },
+    {
+      "name": "Costa, Bárbara",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil"
+    },
+    {
+      "name": "Ferreira, Bruno",
+      "affiliation": "Instituto do Homem e Meio Ambiente da Amazônia (IMAZON), Belém, PA, Brazil",
+      "orcid": "0000-0001-5782-819X"
+    },
+    {
+      "name": "Damasceno, Camila",
+      "affiliation": "Instituto do Homem e Meio Ambiente da Amazônia (IMAZON), Belém, PA, Brazil",
+      "orcid": "0009-0002-5903-0768"
+    },
+    {
+      "name": "Silva-Junior, Celso H. L.",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil",
+      "orcid": "0000-0002-1052-5551"
+    },
+    {
+      "name": "Cardoso, Dalton",
+      "affiliation": "Instituto do Homem e Meio Ambiente da Amazônia (IMAZON), Belém, PA, Brazil"
+    },
+    {
+      "name": "Souza, Deorgia",
+      "affiliation": "Universidade Estadual de Feira de Santana (UEFS), Feira de Santana, BA, Brazil",
+      "orcid": "0000-0001-6791-3611"
+    },
+    {
+      "name": "Costa, Diego P.",
+      "affiliation": "GEODATIN—Data Intelligence and Geoinformation, Salvador, BA, Brazil",
+      "orcid": "0000-0002-5117-898X"
+    },
+    {
+      "name": "Rosa, Eduardo R.",
+      "affiliation": "ArcPlan, São Paulo, SP, Brazil",
+      "orcid": "0000-0003-1370-6558"
+    },
+    {
+      "name": "Vélez-Martin, Eduardo",
+      "affiliation": "GeoKarten, Roca Salles, RS, Brazil",
+      "orcid": "0000-0001-8028-8953"
+    },
+    {
+      "name": "Ribeiro, Fernanda F.",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil",
+      "orcid": "0000-0001-9769-2901"
+    },
+    {
+      "name": "Silva, Iago M. C.",
+      "affiliation": "GEODATIN—Data Intelligence and Geoinformation, Salvador, BA, Brazil"
+    },
+    {
+      "name": "Soares, Jailson",
+      "affiliation": "Instituto do Homem e Meio Ambiente da Amazônia (IMAZON), Belém, PA, Brazil"
+    },
+    {
+      "name": "Metzger, Jean-Paul",
+      "affiliation": "Department of Ecology, Institute of Biosciences, University of São Paulo, SP, Brazil; Institute of Advanced Studies, University of São Paulo (USP), SP, Brazil",
+      "orcid": "0000-0002-0087-5240"
+    },
+    {
+      "name": "Siqueira, João",
+      "affiliation": "Ecode, Belém, PA, Brazil"
+    },
+    {
+      "name": "Pinto, Luis Fernando G.",
+      "affiliation": "Fundação SOS Mata Atlântica, Itu, SP, Brazil",
+      "orcid": "0000-0003-3607-3757"
+    },
+    {
+      "name": "Oliveira, Luis",
+      "affiliation": "Instituto do Homem e Meio Ambiente da Amazônia (IMAZON), Belém, PA, Brazil"
+    },
+    {
+      "name": "Martenexen, Luiz F. M.",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil",
+      "orcid": "0009-0005-7964-0004"
+    },
+    {
+      "name": "Ramos, Mariana D.",
+      "affiliation": "ArcPlan, São Paulo, SP, Brazil",
+      "orcid": "0000-0001-8205-4624"
+    },
+    {
+      "name": "Ramos-Neto, Mario B.",
+      "affiliation": "The Nature Conservancy, Brasília, DF, Brazil",
+      "orcid": "0000-0001-5890-0536"
+    },
+    {
+      "name": "Vancine, Maurício H.",
+      "affiliation": "Universidade Estadual de Campinas (UNICAMP), Campinas, SP, Brazil",
+      "orcid": "0000-0001-9650-7575"
+    },
+    {
+      "name": "Crusco, Natália",
+      "affiliation": "ArcPlan, São Paulo, SP, Brazil"
+    },
+    {
+      "name": "Oliveira, Sérgio",
+      "affiliation": "Ecostage, São Paulo, SP, Brazil"
+    },
+    {
+      "name": "Duverger, Soltan G.",
+      "affiliation": "Universidade Estadual de Feira de Santana (UEFS), Feira de Santana, BA, Brazil; GEODATIN—Data Intelligence and Geoinformation, Salvador, BA, Brazil",
+      "orcid": "0000-0002-3959-8738"
+    },
+    {
+      "name": "Arruda, Vera L. S.",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil",
+      "orcid": "0009-0002-3061-9595"
+    },
+    {
+      "name": "da Silva, Wallace V.",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil",
+      "orcid": "0000-0001-5001-3238"
+    },
+    {
+      "name": "Azevedo, Tasso",
+      "affiliation": "Instituto de Apoio ao MapBiomas (IAMap), São Paulo, SP, Brazil",
+      "orcid": "0000-0003-0489-8295"
+    },
+    {
+      "name": "Alencar, Ane A. C.",
+      "affiliation": "Instituto de Pesquisa Ambiental da Amazônia (IPAM), Brasília, DF, Brazil",
+      "orcid": "0000-0001-5605-7469"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/mapbiomas/brazil-degradation",
+      "relation": "requires",
+      "resource_type": "software"
+    }
+  ]
+}
