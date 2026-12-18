@@ -1,5 +1,7 @@
 # Forest exposure to degradation drivers in Brazil (1986–2024): analysis compendium
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25399466.svg)](https://doi.org/10.5281/zenodo.25399466)
+
 Code and data to reproduce the tables, statistics and figures of
 
 > Conciani, D. E., et al. *Tracking the decline: Four decades of forest exposure to degradation drivers in Brazil.*
@@ -125,9 +127,9 @@ exports used in the paper.
 
 ## How to cite
 
-Cite the article and the archived release of this repository (version 1.0.0, Zenodo; the DOI is
-shown in the Zenodo badge once the release is archived). Citation metadata are in
-[`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json).
+Cite the article and the archived release of this repository: version 1.0.0, Zenodo,
+<https://doi.org/10.5281/zenodo.25399466>. Citation metadata are in [`CITATION.cff`](CITATION.cff)
+and [`.zenodo.json`](.zenodo.json).
 
 ## License
 
