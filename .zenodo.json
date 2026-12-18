@@ -3,7 +3,7 @@
   "upload_type": "software",
   "description": "Code, Google Earth Engine scripts, raw area tables and R/Python pipelines that regenerate every table and figure of “Tracking the decline: Four decades of forest exposure to degradation drivers in Brazil” (Perspectives in Ecology and Conservation, manuscript PECON-D-26-00178, revised version). Based on MapBiomas Collection 11 (1986–2024) and MapBiomas Fire Collection 5. Run: DEG_COLLECTION=col11 Rscript run_all.R.",
   "version": "1.0.0",
-  "license": "MIT",
+  "license": "mit",
   "access_right": "open",
   "keywords": [
     "forest degradation",
